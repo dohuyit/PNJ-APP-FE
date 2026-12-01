@@ -20,14 +20,12 @@ import HistoryOutlined from '@mui/icons-material/HistoryOutlined';
 import StoreOutlined from '@mui/icons-material/StoreOutlined';
 import InsightsOutlined from '@mui/icons-material/InsightsOutlined';
 // --- Nội dung hub icons ---
-import DashboardCustomizeOutlined from '@mui/icons-material/DashboardCustomizeOutlined';
 import ViewCarouselOutlined from '@mui/icons-material/ViewCarouselOutlined';
 import HomeOutlined from '@mui/icons-material/HomeOutlined';
 import AutoAwesomeOutlined from '@mui/icons-material/AutoAwesomeOutlined';
 import ArticleOutlined from '@mui/icons-material/ArticleOutlined';
 import MenuOutlined from '@mui/icons-material/MenuOutlined';
 import MailOutlined from '@mui/icons-material/MailOutlined';
-import PermMediaOutlined from '@mui/icons-material/PermMediaOutlined';
 import CalendarMonthOutlined from '@mui/icons-material/CalendarMonthOutlined';
 
 import { adminPaths } from 'src/routes/paths';
@@ -75,23 +73,21 @@ export const adminNavData = [
   {
     subheader: 'Marketing',
     items: [
-      { title: 'Khuyến mãi', path: adminPaths.promotion.root, icon: ic(LocalActivityOutlined), permissions: NAV_PERMISSIONS.promotion },
+      { title: 'Khuyến mãi',     path: adminPaths.promotion.root,     icon: ic(LocalActivityOutlined), permissions: NAV_PERMISSIONS.promotion },
+      { title: 'Email Marketing',path: adminPaths.emailMarketing.root, icon: ic(MailOutlined),          permissions: NAV_PERMISSIONS.content_ecard },
+      { title: 'Blog',           path: adminPaths.post.root,          icon: ic(EditNoteOutlined),      permissions: NAV_PERMISSIONS.content_blog },
       {
         title: 'Nội dung',
-        path: adminPaths.content.root,
+        path: adminPaths.banner.root,
         icon: ic(ImageOutlined),
         permissions: NAV_PERMISSIONS.content,
         children: [
-          { title: 'Tổng quan CMS',     path: adminPaths.content.root,        icon: ic(DashboardCustomizeOutlined), permissions: NAV_PERMISSIONS.content_dashboard },
-          { title: 'Banner & Carousel', path: adminPaths.banner.root,          icon: ic(ViewCarouselOutlined),       permissions: NAV_PERMISSIONS.content_banner },
-          { title: 'Trang chủ Builder', path: adminPaths.homeSection.root,     icon: ic(HomeOutlined),                permissions: NAV_PERMISSIONS.content_home },
-          { title: 'Landing page',      path: adminPaths.landingPage.root,     icon: ic(AutoAwesomeOutlined),         permissions: NAV_PERMISSIONS.content_landing },
-          { title: 'Trang tĩnh',        path: adminPaths.page.root,            icon: ic(ArticleOutlined),             permissions: NAV_PERMISSIONS.content_page },
-          { title: 'Menu & Nav',        path: adminPaths.menu.root,            icon: ic(MenuOutlined),                permissions: NAV_PERMISSIONS.content_menu },
-          { title: 'Thiệp điện tử',     path: adminPaths.ecardTemplate.root,   icon: ic(MailOutlined),                permissions: NAV_PERMISSIONS.content_ecard },
-          { title: 'Blog',              path: adminPaths.post.root,            icon: ic(EditNoteOutlined),            permissions: NAV_PERMISSIONS.content_blog },
-          { title: 'Media library',     path: adminPaths.media.root,           icon: ic(PermMediaOutlined),           permissions: NAV_PERMISSIONS.content_media },
-          { title: 'Lịch chiến dịch',   path: adminPaths.campaignCalendar.root, icon: ic(CalendarMonthOutlined),      permissions: NAV_PERMISSIONS.content_calendar },
+          { title: 'Banner & Carousel', path: adminPaths.banner.root,           icon: ic(ViewCarouselOutlined),       permissions: NAV_PERMISSIONS.content_banner },
+          { title: 'Trang chủ Builder', path: adminPaths.homeSection.root,      icon: ic(HomeOutlined),                permissions: NAV_PERMISSIONS.content_home },
+          { title: 'Landing page',      path: adminPaths.landingPage.root,      icon: ic(AutoAwesomeOutlined),         permissions: NAV_PERMISSIONS.content_landing },
+          { title: 'Trang tĩnh',        path: adminPaths.page.root,             icon: ic(ArticleOutlined),             permissions: NAV_PERMISSIONS.content_page },
+          { title: 'Menu & Nav',        path: adminPaths.menu.root,             icon: ic(MenuOutlined),                permissions: NAV_PERMISSIONS.content_menu },
+          { title: 'Lịch chiến dịch',   path: adminPaths.campaignCalendar.root, icon: ic(CalendarMonthOutlined),       permissions: NAV_PERMISSIONS.content_calendar },
         ],
       },
     ],

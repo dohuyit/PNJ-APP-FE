@@ -15,6 +15,7 @@ import { fmtVND, fmtDateTime, fmtRelative } from 'src/utils/format';
 
 import { DashboardContent } from 'src/layouts/dashboard';
 import { useGetOrderList } from 'src/actions/admin/order';
+import { ImgWire } from 'src/views/admin/_shared/img-wire';
 import { m, AnimatePresence, fadeIn, slideUp, staggerContainer, hoverLift, useCountUp } from 'src/views/admin/_shared/motion';
 
 import { Iconify } from 'src/components/iconify';
@@ -138,7 +139,7 @@ function ItemCard({ item }) {
           bgcolor: 'background.paper',
         }}
       >
-        <Avatar src={item.image} variant="rounded" sx={{ width: 68, height: 68, bgcolor: 'grey.100' }} />
+        <ImgWire width={68} height={68} label={item.name} />
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography variant="body2" sx={{ fontWeight: 700, fontSize: 13 }} noWrap>{item.name}</Typography>
           <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 0.5 }}>

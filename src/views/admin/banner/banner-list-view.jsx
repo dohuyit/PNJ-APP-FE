@@ -2,13 +2,14 @@
 
 import { useState } from 'react';
 
-import { IconButton, Stack, Typography, Avatar } from '@mui/material';
+import { IconButton, Stack, Typography } from '@mui/material';
 
 import { adminPaths } from 'src/routes/paths';
 
 import { fmtDate, fmtNumber } from 'src/utils/format';
 
 import { useGetBannerList } from 'src/actions/admin/banner';
+import { ImgWire } from 'src/views/admin/_shared/img-wire';
 import { SimpleListView } from 'src/views/admin/_shared/simple-list-view';
 import { COMMON_STATUS_COLOR, COMMON_STATUS_LABEL } from 'src/theme/pnj/status-colors';
 
@@ -26,7 +27,7 @@ export function BannerListView({ embedded = false } = {}) {
   const columns = [
     {
       field: 'image', headerName: '', width: 100, sortable: false,
-      renderCell: (p) => <Avatar src={p.row.image_desktop ?? '-'} variant="rounded" sx={{ width: 80, height: 40, bgcolor: 'grey.100' }} />,
+      renderCell: (p) => <ImgWire width={80} height={40} label={p.row.title} />,
     },
     {
       field: 'title', headerName: 'Banner', flex: 1,

@@ -9,6 +9,7 @@ import {
 
 import { fmtVND, fmtNumber, fmtDateTime, fmtRelative } from 'src/utils/format';
 
+import { ImgWire } from 'src/views/admin/_shared/img-wire';
 import { DetailDrawer, DetailSection, DetailRow } from 'src/views/admin/_shared/detail-drawer';
 
 import { Iconify } from 'src/components/iconify';
@@ -178,11 +179,7 @@ function ItemsTab({ order }) {
               sx={{ border: 1, borderColor: 'divider', borderRadius: 1, p: 1.25 }}
             >
               <Stack direction="row" spacing={1.25}>
-                <Avatar
-                  src={item.image}
-                  variant="rounded"
-                  sx={{ width: 56, height: 56, bgcolor: 'grey.100', border: 1, borderColor: 'divider' }}
-                />
+                <ImgWire width={56} height={56} label={item.name} />
                 <Box sx={{ flex: 1, minWidth: 0 }}>
                   <Typography sx={{ fontSize: 12.5, fontWeight: 600, color: 'text.primary', lineHeight: 1.3 }}>
                     {item.name}

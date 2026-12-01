@@ -2,13 +2,14 @@
 
 'use client';
 
-import { Avatar, Badge, Box, Chip, Rating, Stack, Typography } from '@mui/material';
+import { Badge, Box, Chip, Rating, Stack, Typography } from '@mui/material';
 
 import { adminPaths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 
 import { fmtVND, fmtNumber, fmtRelative } from 'src/utils/format';
 
+import { ImgWire } from 'src/views/admin/_shared/img-wire';
 import { RowActionsMenu } from 'src/views/admin/_shared/row-actions-menu';
 import { PRODUCT_STATUS_COLOR, PRODUCT_STATUS_LABEL } from 'src/theme/pnj/status-colors';
 
@@ -47,13 +48,7 @@ export function makeProductListColumns({ onDelete, onDuplicate, onView }) {
                 },
               }}
             >
-              <Avatar
-                src={p.row.media?.[0]}
-                variant="rounded"
-                sx={{ width: 48, height: 48, bgcolor: 'grey.100', flexShrink: 0 }}
-              >
-                <Iconify icon="solar:box-linear" width={18} />
-              </Avatar>
+              <ImgWire width={48} height={48} label={p.row.name} />
             </Badge>
             <Box sx={{ flex: 1, minWidth: 0 }}>
               <Typography

@@ -13,6 +13,7 @@ import { fmtVND, fmtNumber, fmtDate, fmtRelative } from 'src/utils/format';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { useGetOrderList } from 'src/actions/admin/order';
 import { useGetCustomerList } from 'src/actions/admin/customer';
+import { ImgWire } from 'src/views/admin/_shared/img-wire';
 
 import { Iconify } from 'src/components/iconify';
 import { DetailSkeleton } from 'src/components/common/skeletons';
@@ -464,7 +465,7 @@ export function Customer360View({ id }) {
                         '&:hover': { bgcolor: 'grey.50' },
                       }}
                     >
-                      <Avatar src={w.image} variant="rounded" sx={{ width: 36, height: 36, bgcolor: 'grey.100' }} />
+                      <ImgWire width={36} height={36} label={w.product_name} />
                       <Box sx={{ flex: 1, minWidth: 0 }}>
                         <Typography sx={{ fontSize: 12, fontWeight: 600, color: 'text.primary' }} noWrap>
                           {w.product_name}

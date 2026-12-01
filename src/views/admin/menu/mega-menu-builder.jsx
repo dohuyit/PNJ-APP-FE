@@ -482,8 +482,91 @@ export function MegaMenuBuilder({ tree = [], allCallouts = [], onChange }) {
 
   return (
     <Grid container spacing={2}>
+      {/* ───── Live preview — hàng trên full-width để nhìn mega-panel rõ ràng ───── */}
+      <Grid size={{ xs: 12 }}>
+        <Box>
+          <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
+            <Typography sx={{ fontSize: 11, fontWeight: 800, letterSpacing: 0.4, color: 'text.disabled' }}>
+              LIVE PREVIEW
+            </Typography>
+            <Chip
+              size="small"
+              label={panel ? 'Có mega-panel' : 'Hub link'}
+              color={panel ? 'primary' : 'default'}
+              sx={{ height: 18, fontSize: 9.5, fontWeight: 700 }}
+            />
+          </Stack>
+
+          {panel ? (
+            <MegaMenuPanel
+              primaries={tree}
+              activePrimaryId={activeId}
+              onHoverPrimary={setActiveId}
+              panel={panel}
+              callouts={resolvedCallouts}
+              dense
+            />
+          ) : (
+            <Box sx={{ bgcolor: 'background.paper', border: 1, borderColor: 'divider', borderRadius: 1, overflow: 'hidden' }}>
+              <Box sx={{ px: 1, py: 1 }}>
+                <Stack spacing={0.25}>
+                  {tree.map((p) => {
+                    const isActive = p.id === activeId;
+                    return (
+                      <Box
+                        key={p.id}
+                        onMouseEnter={() => setActiveId(p.id)}
+                        sx={{
+                          display: 'flex', alignItems: 'center', gap: 1.25,
+                          px: 1.25, py: 0.85,
+                          borderRadius: 1,
+                          cursor: 'pointer',
+                          bgcolor: isActive ? 'action.selected' : 'transparent',
+                          '&:hover': { bgcolor: 'action.hover' },
+                        }}
+                      >
+                        <Iconify icon={p.icon} width={16} sx={{ color: isActive ? 'primary.main' : 'text.secondary' }} />
+                        <Typography sx={{ fontSize: 12.5, fontWeight: isActive ? 700 : 500, flex: 1 }} noWrap>
+                          {p.label}
+                        </Typography>
+                        {p.panel && (
+                          <Chip label="MEGA" size="small" color="primary" sx={{ height: 14, fontSize: 8, fontWeight: 800 }} />
+                        )}
+                        {p.badge && (
+                          <Chip
+                            label={p.badge.text}
+                            size="small"
+                            sx={{ height: 14, fontSize: 8, fontWeight: 800, bgcolor: p.badge.color ?? '#EF4444', color: '#fff' }}
+                          />
+                        )}
+                      </Box>
+                    );
+                  })}
+                </Stack>
+              </Box>
+
+              {active && (
+                <Box sx={{ borderTop: 1, borderColor: 'divider', bgcolor: 'grey.50', p: 1.5 }}>
+                  <Stack direction="row" alignItems="flex-start" spacing={1}>
+                    <Iconify icon="solar:link-linear" width={18} sx={{ color: 'text.secondary', mt: 0.25 }} />
+                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                      <Typography sx={{ fontSize: 11, color: 'text.secondary' }}>
+                        <b>{active.label}</b> mở trang hub trực tiếp, không có mega-panel.
+                      </Typography>
+                      <Typography sx={{ fontSize: 10.5, fontFamily: 'monospace', color: 'text.disabled', mt: 0.25 }} noWrap>
+                        → {active.url}
+                      </Typography>
+                    </Box>
+                  </Stack>
+                </Box>
+              )}
+            </Box>
+          )}
+        </Box>
+      </Grid>
+
       {/* ───── Primary items list ───── */}
-      <Grid size={{ xs: 12, md: 3 }}>
+      <Grid size={{ xs: 12, md: 3 }} sx={{ alignSelf: 'flex-start', '& > *': { height: 'auto !important' } }}>
         <SectionCard
           title={`Mục chính · ${tree.length}`}
           description="Sidebar trái của mega menu."
@@ -539,7 +622,7 @@ export function MegaMenuBuilder({ tree = [], allCallouts = [], onChange }) {
       </Grid>
 
       {/* ───── Column editor + primary meta ───── */}
-      <Grid size={{ xs: 12, md: 5 }}>
+      <Grid size={{ xs: 12, md: 9 }}>
         <Stack spacing={2}>
           {active && (
             <SectionCard title="Thuộc tính mục chính">
@@ -638,22 +721,6 @@ export function MegaMenuBuilder({ tree = [], allCallouts = [], onChange }) {
         </Stack>
       </Grid>
 
-      {/* ───── Live preview ───── */}
-      <Grid size={{ xs: 12, md: 4 }}>
-        <Box sx={{ position: 'sticky', top: 16 }}>
-          <Typography sx={{ fontSize: 11, fontWeight: 800, letterSpacing: 0.4, color: 'text.disabled', mb: 1 }}>
-            LIVE PREVIEW
-          </Typography>
-          <MegaMenuPanel
-            primaries={tree}
-            activePrimaryId={activeId}
-            onHoverPrimary={setActiveId}
-            panel={panel}
-            callouts={resolvedCallouts}
-            dense
-          />
-        </Box>
-      </Grid>
     </Grid>
   );
 }

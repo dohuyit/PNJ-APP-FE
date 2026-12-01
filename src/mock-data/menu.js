@@ -19,9 +19,9 @@ export const menuLocations = [
 // Dải 3 ô nổi bật ở đáy mega-panel (MIỄN PHÍ 3H · PHỤC VỤ 24/7 · THU ĐỔI 48H)
 
 export const serviceCallouts = [
-  { id: 'sc-fast', icon: 'solar:delivery-bold',     color: '#F59E0B', label: 'MIỄN PHÍ', sub_label: 'Giao hàng 3H', url: '/dich-vu/giao-nhanh' },
-  { id: 'sc-24',   icon: 'solar:headphones-round-bold', color: '#EF4444', label: 'PHỤC VỤ', sub_label: '24/7',       url: '/lien-he' },
-  { id: 'sc-48',   icon: 'solar:box-bold',          color: '#10B981', label: 'THU ĐỔI', sub_label: '48 giờ',       url: '/dich-vu/thu-doi' },
+  { id: 'sc-fast', icon: 'solar:delivery-linear',     color: '#F59E0B', label: 'MIỄN PHÍ', sub_label: 'Giao hàng 3H', url: '/dich-vu/giao-nhanh' },
+  { id: 'sc-24',   icon: 'solar:headphones-round-linear', color: '#EF4444', label: 'PHỤC VỤ', sub_label: '24/7',       url: '/lien-he' },
+  { id: 'sc-48',   icon: 'solar:box-linear',          color: '#10B981', label: 'THU ĐỔI', sub_label: '48 giờ',       url: '/dich-vu/thu-doi' },
 ];
 
 // ───────────────────────── Primary items per mega location ─────────────────────────
@@ -34,7 +34,7 @@ const primaryFemale = [
   {
     id: 'pf-brand',
     label: 'Thương Hiệu',
-    icon: 'solar:crown-minimalistic-bold',
+    icon: 'solar:crown-minimalistic-linear',
     url: '/thuong-hieu',
     sort: 1,
     badge: null,
@@ -43,7 +43,7 @@ const primaryFemale = [
   {
     id: 'pf-new',
     label: 'Hàng Mới',
-    icon: 'solar:star-bold',
+    icon: 'solar:star-linear',
     url: '/hang-moi',
     sort: 2,
     badge: { text: 'NEW', color: '#EF4444' },
@@ -52,7 +52,7 @@ const primaryFemale = [
   {
     id: 'pf-jewelry',
     label: 'Trang Sức',
-    icon: 'solar:diamond-bold',
+    icon: 'solar:diamond-linear',
     url: '/trang-suc',
     sort: 3,
     badge: null,
@@ -153,7 +153,7 @@ const primaryFemale = [
   {
     id: 'pf-wedding',
     label: 'Trang Sức Cưới',
-    icon: 'solar:hearts-bold',
+    icon: 'solar:hearts-linear',
     url: '/trang-suc-cuoi',
     sort: 4,
     badge: null,
@@ -174,7 +174,7 @@ const primaryFemale = [
         {
           id: 'col-w-journey',
           heading: 'Dành cho dịp',
-          heading_icon: 'solar:heart-bold',
+          heading_icon: 'solar:heart-linear',
           entries: [
             { kind: 'text', id: 'w1', label: 'Cầu Hôn',   url: '/trang-suc-cuoi/cau-hon' },
             { kind: 'text', id: 'w2', label: 'Kết Hôn',   url: '/trang-suc-cuoi/ket-hon' },
@@ -214,7 +214,7 @@ const primaryFemale = [
   {
     id: 'pf-watch',
     label: 'Đồng Hồ',
-    icon: 'solar:clock-circle-bold',
+    icon: 'solar:clock-circle-linear',
     url: '/dong-ho',
     sort: 5,
     badge: null,
@@ -223,7 +223,7 @@ const primaryFemale = [
   {
     id: 'pf-promo',
     label: 'Khuyến Mãi',
-    icon: 'solar:tag-price-bold',
+    icon: 'solar:tag-price-linear',
     url: '/khuyen-mai',
     sort: 6,
     badge: { text: '%', color: '#DC2626' },
@@ -232,7 +232,7 @@ const primaryFemale = [
   {
     id: 'pf-service',
     label: 'Dịch Vụ',
-    icon: 'solar:settings-bold',
+    icon: 'solar:settings-linear',
     url: '/dich-vu',
     sort: 7,
     badge: null,
@@ -288,7 +288,7 @@ const primaryFemale = [
   {
     id: 'pf-blog',
     label: 'Blog',
-    icon: 'solar:chat-round-dots-bold',
+    icon: 'solar:chat-round-dots-linear',
     url: '/blog',
     sort: 8,
     badge: null,
@@ -298,12 +298,12 @@ const primaryFemale = [
 
 // Nam gần giống Nữ nhưng ít dòng hàng có ngọc trai + bỏ "Cưới" riêng
 const primaryMale = [
-  { id: 'pm-brand',   label: 'Thương Hiệu', icon: 'solar:crown-minimalistic-bold', url: '/nam/thuong-hieu', sort: 1, badge: null, panel: null },
-  { id: 'pm-new',     label: 'Hàng Mới',    icon: 'solar:star-bold',               url: '/nam/hang-moi',    sort: 2, badge: { text: 'NEW', color: '#EF4444' }, panel: null },
+  { id: 'pm-brand',   label: 'Thương Hiệu', icon: 'solar:crown-minimalistic-linear', url: '/nam/thuong-hieu', sort: 1, badge: null, panel: null },
+  { id: 'pm-new',     label: 'Hàng Mới',    icon: 'solar:star-linear',               url: '/nam/hang-moi',    sort: 2, badge: { text: 'NEW', color: '#EF4444' }, panel: null },
   {
     id: 'pm-jewelry',
     label: 'Trang Sức Nam',
-    icon: 'solar:diamond-bold',
+    icon: 'solar:diamond-linear',
     url: '/nam/trang-suc',
     sort: 3,
     badge: null,
@@ -356,19 +356,19 @@ const primaryMale = [
       service_callouts: ['sc-fast', 'sc-24', 'sc-48'],
     },
   },
-  { id: 'pm-watch',   label: 'Đồng Hồ',       icon: 'solar:clock-circle-bold',    url: '/nam/dong-ho',   sort: 4, badge: null, panel: null },
-  { id: 'pm-promo',   label: 'Khuyến Mãi',    icon: 'solar:tag-price-bold',       url: '/nam/khuyen-mai', sort: 5, badge: { text: '%', color: '#DC2626' }, panel: null },
-  { id: 'pm-service', label: 'Dịch Vụ',       icon: 'solar:settings-bold',        url: '/nam/dich-vu',    sort: 6, badge: null, panel: null },
-  { id: 'pm-blog',    label: 'Blog',          icon: 'solar:chat-round-dots-bold', url: '/blog',           sort: 7, badge: null, panel: null },
+  { id: 'pm-watch',   label: 'Đồng Hồ',       icon: 'solar:clock-circle-linear',    url: '/nam/dong-ho',   sort: 4, badge: null, panel: null },
+  { id: 'pm-promo',   label: 'Khuyến Mãi',    icon: 'solar:tag-price-linear',       url: '/nam/khuyen-mai', sort: 5, badge: { text: '%', color: '#DC2626' }, panel: null },
+  { id: 'pm-service', label: 'Dịch Vụ',       icon: 'solar:settings-linear',        url: '/nam/dich-vu',    sort: 6, badge: null, panel: null },
+  { id: 'pm-blog',    label: 'Blog',          icon: 'solar:chat-round-dots-linear', url: '/blog',           sort: 7, badge: null, panel: null },
 ];
 
 // Trẻ em: gọn hơn, chủ yếu quà tặng + charm + sưu tầm
 const primaryKids = [
-  { id: 'pk-new',     label: 'Hàng Mới',     icon: 'solar:star-bold',            url: '/tre-em/hang-moi', sort: 1, badge: { text: 'NEW', color: '#EF4444' }, panel: null },
+  { id: 'pk-new',     label: 'Hàng Mới',     icon: 'solar:star-linear',            url: '/tre-em/hang-moi', sort: 1, badge: { text: 'NEW', color: '#EF4444' }, panel: null },
   {
     id: 'pk-jewelry',
     label: 'Trang Sức Trẻ Em',
-    icon: 'solar:diamond-bold',
+    icon: 'solar:diamond-linear',
     url: '/tre-em/trang-suc',
     sort: 2,
     badge: null,
@@ -398,7 +398,7 @@ const primaryKids = [
         {
           id: 'kcol-gift',
           heading: 'Quà tặng',
-          heading_icon: 'solar:gift-bold',
+          heading_icon: 'solar:gift-linear',
           entries: [
             { kind: 'text', id: 'kg1', label: 'Quà tặng sưu tầm',   url: '/tre-em/qua-tang-suu-tam' },
             { kind: 'text', id: 'kg2', label: 'Set quà sinh nhật',  url: '/tre-em/sinh-nhat' },
@@ -408,8 +408,8 @@ const primaryKids = [
       service_callouts: ['sc-fast', 'sc-24', 'sc-48'],
     },
   },
-  { id: 'pk-promo',   label: 'Khuyến Mãi', icon: 'solar:tag-price-bold',       url: '/tre-em/khuyen-mai', sort: 3, badge: { text: '%', color: '#DC2626' }, panel: null },
-  { id: 'pk-blog',    label: 'Blog · Trẻ em', icon: 'solar:chat-round-dots-bold', url: '/blog/tre-em', sort: 4, badge: null, panel: null },
+  { id: 'pk-promo',   label: 'Khuyến Mãi', icon: 'solar:tag-price-linear',       url: '/tre-em/khuyen-mai', sort: 3, badge: { text: '%', color: '#DC2626' }, panel: null },
+  { id: 'pk-blog',    label: 'Blog · Trẻ em', icon: 'solar:chat-round-dots-linear', url: '/blog/tre-em', sort: 4, badge: null, panel: null },
 ];
 
 // Header top (Câu chuyện · Quan hệ cổ đông · Cửa hàng · Tuyển dụng)

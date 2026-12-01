@@ -51,9 +51,9 @@ export function HomeSectionListView({ embedded = false } = {}) {
   const [editing, setEditing] = useState(null);
 
   const body = (
-    <Box sx={{ p: { xs: 2, md: 2.5 } }}>
-      <Card sx={{ boxShadow: 'none', border: 1, borderColor: 'divider' }}>
-        <CardContent>
+    <Box>
+      <Card sx={{ boxShadow: 'none', border: 0, borderRadius: 0 }}>
+        <CardContent sx={{ p: { xs: 2, md: 2.5 }, '&:last-child': { pb: { xs: 2, md: 2.5 } } }}>
           <SortableTree
             items={sections.map((s) => ({
               id: s.id,

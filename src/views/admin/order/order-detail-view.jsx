@@ -1,7 +1,7 @@
 'use client';
 
 import {
-  Avatar, Box, Button, Card, CardContent, CardHeader, Chip, Divider, Grid,
+  Box, Button, Card, CardContent, CardHeader, Chip, Divider, Grid,
   IconButton, List, ListItem, ListItemText, Stack, Typography,
 } from '@mui/material';
 
@@ -11,6 +11,7 @@ import { fmtVND, fmtDateTime } from 'src/utils/format';
 
 import { DashboardContent } from 'src/layouts/dashboard';
 import { useGetOrderList } from 'src/actions/admin/order';
+import { ImgWire } from 'src/views/admin/_shared/img-wire';
 import {
   ORDER_STATUS_COLOR, ORDER_STATUS_LABEL, ORDER_TRANSITIONS,
   PAYMENT_STATUS_COLOR, PAYMENT_STATUS_LABEL,
@@ -75,7 +76,7 @@ export function OrderDetailView({ id }) {
                       sx={{ py: 2, borderBottom: i === (o.items ?? ordersDetail.items).length - 1 ? 0 : 1, borderColor: 'grey.200' }}
                     >
                       <Stack direction="row" spacing={2} sx={{ width: '100%' }}>
-                        <Avatar src={it.image} variant="rounded" sx={{ width: 64, height: 64, bgcolor: 'grey.100' }} />
+                        <ImgWire width={64} height={64} label={it.name} />
                         <Box sx={{ flex: 1 }}>
                           <Typography variant="subtitle2">{it.name}</Typography>
                           <Stack direction="row" spacing={1} sx={{ mt: 0.5 }}>

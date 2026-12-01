@@ -8,7 +8,6 @@ import { Box } from '@mui/material';
 import FolderOutlined from '@mui/icons-material/FolderOutlined';
 import HistoryOutlined from '@mui/icons-material/HistoryOutlined';
 import SwapHorizOutlined from '@mui/icons-material/SwapHorizOutlined';
-import PermMediaOutlined from '@mui/icons-material/PermMediaOutlined';
 import PrivacyTipOutlined from '@mui/icons-material/PrivacyTipOutlined';
 import HelpOutlineOutlined from '@mui/icons-material/HelpOutlineOutlined';
 import MarkEmailReadOutlined from '@mui/icons-material/MarkEmailReadOutlined';
@@ -19,7 +18,6 @@ import { adminPaths } from 'src/routes/paths';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { HubTabs } from 'src/views/admin/_shared/hub-tabs';
 import { FaqListView } from 'src/views/admin/faq/faq-list-view';
-import { MediaLibraryView } from 'src/views/admin/media/media-library-view';
 import { ConsentListView } from 'src/views/admin/consent/consent-list-view';
 import { DocumentLibraryView } from 'src/views/admin/document/document-library-view';
 import { ActivityLogListView } from 'src/views/admin/activity-log/activity-log-list-view';
@@ -29,9 +27,8 @@ import { NotificationLogListView } from 'src/views/admin/notification-log/notifi
 import { PageHeader } from 'src/components/common/page-header';
 
 import { NotificationTemplateListView } from './notification-template-list-view';
-import { mockActivityLogs, mockNotificationTemplates, mockNotificationLogs, mockConsents, mockDocuments, mockUrlRedirects, mockMedia, mockFaqs } from 'src/mock-data';
+import { mockActivityLogs, mockNotificationTemplates, mockNotificationLogs, mockConsents, mockDocuments, mockUrlRedirects, mockFaqs } from 'src/mock-data';
 
-const mediaList = mockMedia;
 const faqsList = mockFaqs;
 
 // Stubs — API chưa có hook; giữ literal để view không crash.
@@ -48,7 +45,6 @@ const TABS = [
   { value: 'redirects',  label: 'URL Redirect',      Icon: SwapHorizOutlined,          count: urlRedirectsList.length,          subtitle: '301 / 302 redirect SEO' },
   { value: 'faq',        label: 'FAQ',               Icon: HelpOutlineOutlined,        count: faqsList.length,                  subtitle: 'Câu hỏi thường gặp theo chủ đề' },
   { value: 'docs',       label: 'Tài liệu IR',       Icon: FolderOutlined,             count: documentsList.length,             subtitle: 'Thư viện tài liệu quan hệ cổ đông' },
-  { value: 'media',      label: 'Media',             Icon: PermMediaOutlined,          count: mediaList.length,                 subtitle: 'Thư viện ảnh / video dùng cho CMS' },
   { value: 'consent',    label: 'Consent (GDPR)',    Icon: PrivacyTipOutlined,         count: consentsList.length,              subtitle: 'Lịch sử đồng ý / rút lại marketing' },
 ];
 
@@ -74,7 +70,6 @@ export function SystemConfigHubView({ defaultTab = 'templates' }) {
         {tab === 'redirects'  && <UrlRedirectListView embedded />}
         {tab === 'faq'        && <FaqListView embedded />}
         {tab === 'docs'       && <DocumentLibraryView embedded />}
-        {tab === 'media'      && <MediaLibraryView embedded />}
         {tab === 'consent'    && <ConsentListView embedded />}
       </Box>
     </DashboardContent>

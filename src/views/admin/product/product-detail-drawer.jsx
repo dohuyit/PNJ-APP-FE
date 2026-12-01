@@ -4,11 +4,12 @@
 'use client';
 
 import {
-  Avatar, Box, Button, Chip, Grid, LinearProgress, Rating, Stack, Typography,
+  Box, Button, Chip, Grid, LinearProgress, Rating, Stack, Typography,
 } from '@mui/material';
 
 import { fmtNumber, fmtVND, fmtRelative } from 'src/utils/format';
 
+import { ImgWire } from 'src/views/admin/_shared/img-wire';
 import { DetailDrawer, DetailSection, DetailRow } from 'src/views/admin/_shared/detail-drawer';
 
 import { Iconify } from 'src/components/iconify';
@@ -41,11 +42,7 @@ function OverviewTab({ product }) {
       {/* Hero card với ảnh + tên */}
       <Box sx={{ px: 2.5, py: 2, bgcolor: 'grey.50' }}>
         <Stack direction="row" spacing={1.5}>
-          <Avatar
-            src={product.media?.[0]}
-            variant="rounded"
-            sx={{ width: 80, height: 80, bgcolor: 'grey.100', border: 1, borderColor: 'divider' }}
-          />
+          <ImgWire width={80} height={80} label={product.name} />
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography sx={{ fontSize: 14, fontWeight: 600, lineHeight: 1.3, color: 'text.primary' }}>
               {product.name}
@@ -314,21 +311,8 @@ function MediaTab({ product }) {
       <Grid container spacing={1}>
         {media.map((src, i) => (
           <Grid key={i} size={{ xs: 6, sm: 4 }}>
-            <Box
-              sx={{
-                position: 'relative',
-                aspectRatio: '1',
-                borderRadius: 1,
-                border: 1, borderColor: 'divider',
-                overflow: 'hidden', bgcolor: 'grey.50',
-              }}
-            >
-              <Box
-                component="img"
-                src={src}
-                alt={`media-${i}`}
-                sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
-              />
+            <Box sx={{ position: 'relative' }}>
+              <ImgWire ratio="1/1" label={`media-${i}`} />
               {i === 0 && (
                 <Chip
                   label="Chính"

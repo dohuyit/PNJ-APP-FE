@@ -11,10 +11,12 @@ import {
 
 import { adminPaths } from 'src/routes/paths';
 
-import { fmtNumber, fmtDate } from 'src/utils/format';
+import { fmtNumber, fmtDate, fmtRelative } from 'src/utils/format';
+import { fShortenNumber, fmtVNDCompact } from 'src/utils/format-number';
 
 import { DashboardContent } from 'src/layouts/dashboard';
 import { useGetBannerList } from 'src/actions/admin/banner';
+import { ImgWire } from 'src/views/admin/_shared/img-wire';
 
 import { Iconify } from 'src/components/iconify';
 import { FilterBar } from 'src/components/common/filter-bar';
@@ -25,28 +27,53 @@ import { BannerFormDrawer } from './banner-create-drawer';
 
 
 const POSITION_META = {
-  home_hero:      { label: 'Hero',          color: '#EF4444', icon: 'solar:gallery-wide-bold' },
-  home_mid:       { label: 'Mid banner',    color: '#F59E0B', icon: 'solar:gallery-bold' },
-  category_strip: { label: 'Strip DM',      color: '#3B82F6', icon: 'solar:widget-bold' },
-  popup:          { label: 'Popup',         color: '#A855F7', icon: 'solar:popup-bold' },
-  mobile_hero:    { label: 'Mobile hero',   color: '#10B981', icon: 'solar:iphone-bold' },
+  home_hero:    { label: 'Hero',       color: '#EF4444', icon: 'solar:gallery-wide-bold' },
+  home_strip:   { label: 'Strip',      color: '#F59E0B', icon: 'solar:menu-dots-bold' },
+  category_top: { label: 'Category',   color: '#3B82F6', icon: 'solar:widget-bold' },
+  popup:        { label: 'Popup',      color: '#A855F7', icon: 'solar:dialog-bold' },
+  mobile_hero:  { label: 'Mobile',     color: '#10B981', icon: 'solar:iphone-bold' },
+  promo_page:   { label: 'Promo page', color: '#EC4899', icon: 'solar:star-shine-bold' },
+  mega_menu:    { label: 'Mega menu',  color: '#0EA5E9', icon: 'solar:hamburger-menu-bold' },
 };
 
 const POSITION_OPTS = [
-  { value: 'all',            label: 'Mọi vị trí',     icon: 'solar:layers-minimalistic-linear' },
-  { value: 'home_hero',      label: 'Hero',           icon: 'solar:gallery-wide-linear' },
-  { value: 'home_mid',       label: 'Mid banner',     icon: 'solar:gallery-linear' },
-  { value: 'category_strip', label: 'Strip danh mục', icon: 'solar:widget-linear' },
-  { value: 'popup',          label: 'Popup',          icon: 'solar:popup-linear' },
-  { value: 'mobile_hero',    label: 'Mobile hero',    icon: 'solar:iphone-linear' },
+  { value: 'all',          label: 'Mọi vị trí',    icon: 'solar:layers-minimalistic-linear' },
+  { value: 'home_hero',    label: 'Hero trang chủ', icon: 'solar:gallery-wide-linear' },
+  { value: 'home_strip',   label: 'Strip trang chủ', icon: 'solar:menu-dots-linear' },
+  { value: 'category_top', label: 'Đầu danh mục',  icon: 'solar:widget-linear' },
+  { value: 'popup',        label: 'Popup',         icon: 'solar:dialog-linear' },
+  { value: 'mobile_hero',  label: 'Mobile hero',   icon: 'solar:iphone-linear' },
+  { value: 'promo_page',   label: 'Promo page',    icon: 'solar:star-shine-linear' },
+  { value: 'mega_menu',    label: 'Mega menu',     icon: 'solar:hamburger-menu-linear' },
 ];
 
 const STATUS_OPTS = [
-  { value: 'all',      label: 'Mọi trạng thái', icon: 'solar:layers-minimalistic-linear' },
-  { value: 'active',   label: 'Đang hiển thị',  dot: 'success.main' },
-  { value: 'draft',    label: 'Nháp',           dot: 'warning.main' },
-  { value: 'inactive', label: 'Đã ẩn',          dot: 'text.disabled' },
+  { value: 'all',       label: 'Mọi trạng thái', icon: 'solar:layers-minimalistic-linear' },
+  { value: 'active',    label: 'Đang hiển thị',  dot: 'success.main' },
+  { value: 'scheduled', label: 'Lên lịch',        dot: 'info.main' },
+  { value: 'draft',     label: 'Nháp',            dot: 'warning.main' },
+  { value: 'inactive',  label: 'Đã ẩn',           dot: 'text.disabled' },
 ];
+
+const STATUS_META = {
+  active:    { label: 'Đang chạy', color: '#16A34A', bg: '#F0FDF4', border: '#BBF7D0', dot: '#22C55E', pulse: true },
+  scheduled: { label: 'Lên lịch',   color: '#2563EB', bg: '#EFF6FF', border: '#BFDBFE', dot: '#3B82F6', pulse: false },
+  draft:     { label: 'Nháp',       color: '#A16207', bg: '#FEFCE8', border: '#FEF08A', dot: '#EAB308', pulse: false },
+  inactive:  { label: 'Đã ẩn',      color: '#6B7280', bg: '#F3F4F6', border: '#E5E7EB', dot: '#9CA3AF', pulse: false },
+};
+
+const DEVICE_META = {
+  desktop: { label: 'Desktop', icon: 'solar:monitor-linear' },
+  mobile:  { label: 'Mobile',  icon: 'solar:iphone-linear' },
+  both:    { label: 'All',     icon: 'solar:devices-linear' },
+};
+
+const LINK_TYPE_META = {
+  promotion:  { label: 'Khuyến mãi', icon: 'solar:tag-price-linear',  color: '#EC4899' },
+  collection: { label: 'Bộ sưu tập', icon: 'solar:folder-linear',     color: '#8B5CF6' },
+  category:   { label: 'Danh mục',   icon: 'solar:widget-linear',     color: '#3B82F6' },
+  static:     { label: 'Link tĩnh',  icon: 'solar:link-linear',       color: '#64748B' },
+};
 
 const TIME_OPTS = [
   { value: 'all',     label: 'Mọi thời gian',    icon: 'solar:infinity-linear' },
@@ -178,15 +205,11 @@ function BannerPreviewDialog({ banner, onClose, onEdit }) {
               }} />
             </Box>
           )}
-          <Box
-            component="img"
-            src={img}
-            alt={banner.title}
-            sx={{ display: 'block', width: '100%', height: 'auto' }}
-            onError={(e) => {
-              e.currentTarget.style.aspectRatio = device === 'mobile' ? '9/16' : '16/9';
-              e.currentTarget.style.background = `linear-gradient(135deg, ${pm.color}22, ${pm.color}44)`;
-            }}
+          <ImgWire
+            width="100%"
+            ratio={device === 'mobile' ? '9/16' : '16/9'}
+            label={banner.title}
+            rounded={0}
           />
           {banner.link_url && (
             <Box sx={{ px: 1.5, py: 1, bgcolor: 'grey.50', borderTop: 1, borderColor: 'divider' }}>
@@ -399,10 +422,84 @@ function TimelineView({ banners, onPreview }) {
 
 // -------------------------------------------- Masonry card
 
+// Trend arrow — up/down với màu + độ nghiêng theo %
+function TrendPill({ value }) {
+  if (value == null || value === 0) {
+    return (
+      <Typography sx={{ fontSize: 9.5, color: 'text.disabled', fontWeight: 600, fontFamily: 'monospace' }}>
+        —
+      </Typography>
+    );
+  }
+  const up = value > 0;
+  return (
+    <Stack direction="row" alignItems="center" spacing={0.125}>
+      <Iconify
+        icon={up ? 'solar:arrow-up-bold' : 'solar:arrow-down-bold'}
+        width={9}
+        sx={{ color: up ? 'success.main' : 'error.main' }}
+      />
+      <Typography sx={{
+        fontSize: 9.5, fontWeight: 700, fontFamily: 'monospace',
+        color: up ? 'success.main' : 'error.main',
+      }}>
+        {Math.abs(value).toFixed(1)}%
+      </Typography>
+    </Stack>
+  );
+}
+
+// 1 ô KPI trong grid 4 cột
+function KpiCell({ icon, label, value, trend, sublabel }) {
+  return (
+    <Box sx={{ minWidth: 0, flex: 1 }}>
+      <Stack direction="row" alignItems="center" spacing={0.3} sx={{ mb: 0.25 }}>
+        <Iconify icon={icon} width={10} sx={{ color: 'text.disabled' }} />
+        <Typography sx={{ fontSize: 8.5, fontWeight: 700, color: 'text.disabled', letterSpacing: 0.3, textTransform: 'uppercase' }}>
+          {label}
+        </Typography>
+      </Stack>
+      <Typography sx={{
+        fontSize: 13, fontWeight: 700, fontFamily: 'monospace', color: 'text.primary',
+        lineHeight: 1.1, fontVariantNumeric: 'tabular-nums',
+      }} noWrap>
+        {value}
+      </Typography>
+      {(trend != null || sublabel) && (
+        <Box sx={{ mt: 0.25 }}>
+          {trend != null ? <TrendPill value={trend} /> : (
+            <Typography sx={{ fontSize: 9.5, color: 'text.disabled', fontFamily: 'monospace' }}>
+              {sublabel}
+            </Typography>
+          )}
+        </Box>
+      )}
+    </Box>
+  );
+}
+
 function BannerTile({ banner, onEdit }) {
-  const pm = POSITION_META[banner.position] ?? { label: banner.position, color: '#64748B', icon: 'solar:tag-linear' };
-  const ctr = banner.impression_count ? ((banner.click_count / banner.impression_count) * 100).toFixed(1) : null;
-  const isActive = banner.status === 'active';
+  const pm = POSITION_META[banner.position]
+    ?? { label: banner.position, color: '#64748B', icon: 'solar:tag-linear' };
+  const sm = STATUS_META[banner.status] ?? STATUS_META.inactive;
+  const dm = DEVICE_META[banner.device] ?? DEVICE_META.both;
+  const lm = LINK_TYPE_META[banner.link_type] ?? LINK_TYPE_META.static;
+
+  // Schedule progress
+  const now = Date.now();
+  const startTs = banner.start_at ? new Date(banner.start_at).getTime() : null;
+  const endTs = banner.end_at ? new Date(banner.end_at).getTime() : null;
+  const hasSchedule = startTs && endTs && endTs > startTs;
+  const progressPct = hasSchedule
+    ? Math.min(100, Math.max(0, ((now - startTs) / (endTs - startTs)) * 100))
+    : null;
+  const daysLeft = endTs ? Math.ceil((endTs - now) / 86_400_000) : null;
+  const scheduleHint = (() => {
+    if (!hasSchedule) return 'Chưa đặt lịch';
+    if (now < startTs) return `Bắt đầu sau ${Math.ceil((startTs - now) / 86_400_000)} ngày`;
+    if (now > endTs)   return `Hết hạn ${Math.abs(daysLeft)} ngày trước`;
+    return `Còn ${daysLeft} ngày`;
+  })();
 
   return (
     <Box
@@ -410,53 +507,69 @@ function BannerTile({ banner, onEdit }) {
         breakInside: 'avoid',
         mb: 2,
         position: 'relative',
-        borderRadius: 1,
+        borderRadius: 1.5,
         overflow: 'hidden',
         border: 1,
         borderColor: 'divider',
         bgcolor: 'background.paper',
-        transition: 'border-color .15s ease, box-shadow .15s ease',
+        transition: 'border-color .18s ease, box-shadow .18s ease, transform .18s ease',
         '&:hover': {
-          borderColor: 'text.disabled',
-          boxShadow: '0 2px 6px rgba(145, 158, 171, 0.14)',
+          borderColor: pm.color + '66',
+          boxShadow: `0 6px 20px ${pm.color}1F`,
+          transform: 'translateY(-1px)',
           '& .banner-actions': { opacity: 1, transform: 'translateY(0)' },
-          '& .banner-img': { transform: 'scale(1.02)' },
         },
       }}
     >
-      {/* Image */}
-      <Box sx={{ position: 'relative', bgcolor: 'grey.100', overflow: 'hidden' }}>
-        <Box
-          component="img"
-          className="banner-img"
-          src={banner.image_desktop}
-          alt={banner.title}
-          sx={{
-            display: 'block', width: '100%', height: 'auto',
-            transition: 'transform .35s ease',
-          }}
-          loading="lazy"
-          onError={(e) => { e.currentTarget.style.aspectRatio = '16/9'; e.currentTarget.style.background = pm.color + '22'; }}
+      {/* ------- IMAGE AREA ------- */}
+      <Box sx={{ position: 'relative', overflow: 'hidden' }}>
+        <ImgWire
+          width="100%"
+          ratio="16/9"
+          label={banner.image_desktop_dims ?? banner.image_mobile_dims ?? '—'}
+          rounded={0}
         />
 
-        {/* Position badge · top-left, flat & subtle */}
-        <Box
-          sx={{
-            position: 'absolute', top: 8, left: 8,
-            display: 'inline-flex', alignItems: 'center', gap: '4px',
-            px: 0.875, py: 0.25,
-            borderRadius: '4px',
-            bgcolor: 'rgba(17,24,39,0.72)',
-            color: 'common.white',
-            fontSize: 10.5, fontWeight: 600, letterSpacing: 0.2,
-            backdropFilter: 'blur(6px)',
-          }}
+        {/* Top-left: position chip + priority */}
+        <Stack
+          direction="row" spacing={0.5}
+          sx={{ position: 'absolute', top: 8, left: 8 }}
         >
-          <Iconify icon={pm.icon} width={11} />
-          {pm.label}
-        </Box>
+          <Stack
+            direction="row" alignItems="center" spacing={0.375}
+            sx={{
+              px: 0.875, py: 0.3, borderRadius: 0.75,
+              bgcolor: 'rgba(17,24,39,0.78)',
+              color: 'common.white',
+              fontSize: 10.5, fontWeight: 700, letterSpacing: 0.2,
+              backdropFilter: 'blur(6px)',
+            }}
+          >
+            <Iconify icon={pm.icon} width={11} />
+            {pm.label}
+          </Stack>
+          {banner.priority != null && (
+            <Tooltip title={`Ưu tiên ${banner.priority}/10`}>
+              <Stack
+                direction="row" alignItems="center" spacing={0.25}
+                sx={{
+                  px: 0.625, py: 0.3, borderRadius: 0.75,
+                  bgcolor: 'rgba(255,255,255,0.95)',
+                  color: pm.color,
+                  fontSize: 10, fontWeight: 800, fontFamily: 'monospace',
+                  letterSpacing: 0.2,
+                  backdropFilter: 'blur(6px)',
+                  boxShadow: '0 1px 2px rgba(0,0,0,0.08)',
+                }}
+              >
+                <Iconify icon="solar:flag-bold" width={10} />
+                P{banner.priority}
+              </Stack>
+            </Tooltip>
+          )}
+        </Stack>
 
-        {/* Floating action buttons · chỉ hiện khi hover, không có overlay che toàn image */}
+        {/* Top-right: hover actions */}
         <Stack
           className="banner-actions"
           direction="row" spacing={0.5}
@@ -484,7 +597,7 @@ function BannerTile({ banner, onEdit }) {
             </IconButton>
           </Tooltip>
           {banner.link_url && (
-            <Tooltip title="Mở link">
+            <Tooltip title={`Mở ${banner.link_url}`}>
               <IconButton
                 size="small"
                 onClick={(e) => { e.stopPropagation(); window.open(banner.link_url, '_blank'); }}
@@ -502,59 +615,187 @@ function BannerTile({ banner, onEdit }) {
             </Tooltip>
           )}
         </Stack>
-      </Box>
 
-      {/* Info strip · always visible, clean */}
-      <Box sx={{ px: 1.5, py: 1.25 }}>
-        {/* Title row với status dot */}
-        <Stack direction="row" alignItems="center" spacing={0.75} sx={{ mb: 0.25 }}>
-          <Tooltip title={isActive ? 'Đang hiển thị' : banner.status === 'draft' ? 'Nháp' : 'Đã ẩn'}>
-            <Box sx={{
-              width: 7, height: 7, borderRadius: '50%',
-              bgcolor: isActive ? 'success.main' : banner.status === 'draft' ? 'warning.main' : 'grey.400',
-              flexShrink: 0,
-            }} />
-          </Tooltip>
-          <Typography noWrap sx={{ flex: 1, fontSize: 12.5, fontWeight: 600, color: 'text.primary' }}>
-            {banner.title}
-          </Typography>
+        {/* Bottom-left: device + ab variant */}
+        <Stack
+          direction="row" spacing={0.5}
+          sx={{ position: 'absolute', bottom: 8, left: 8 }}
+        >
+          <Stack
+            direction="row" alignItems="center" spacing={0.375}
+            sx={{
+              px: 0.625, py: 0.25, borderRadius: 0.75,
+              bgcolor: 'rgba(17,24,39,0.78)', color: 'common.white',
+              fontSize: 9.5, fontWeight: 600, letterSpacing: 0.2,
+              backdropFilter: 'blur(6px)',
+            }}
+          >
+            <Iconify icon={dm.icon} width={10} />
+            {dm.label}
+          </Stack>
+          {banner.ab_variant && (
+            <Tooltip title={`A/B test — nhánh ${banner.ab_variant} · weight ${banner.ab_weight}%`}>
+              <Stack
+                direction="row" alignItems="center" spacing={0.25}
+                sx={{
+                  px: 0.625, py: 0.25, borderRadius: 0.75,
+                  bgcolor: 'rgba(124,58,237,0.92)', color: 'common.white',
+                  fontSize: 9.5, fontWeight: 700,
+                  backdropFilter: 'blur(6px)',
+                }}
+              >
+                <Iconify icon="solar:test-tube-linear" width={10} />
+                {banner.ab_variant} · {banner.ab_weight}%
+              </Stack>
+            </Tooltip>
+          )}
         </Stack>
 
+        {/* Bottom-right: status chip */}
+        <Stack
+          direction="row" alignItems="center" spacing={0.375}
+          sx={{
+            position: 'absolute', bottom: 8, right: 8,
+            px: 0.75, py: 0.25, borderRadius: 0.75,
+            bgcolor: sm.bg,
+            border: `1px solid ${sm.border}`,
+            color: sm.color,
+            fontSize: 9.5, fontWeight: 700, letterSpacing: 0.2,
+            backdropFilter: 'blur(6px)',
+          }}
+        >
+          <Box sx={{
+            width: 5, height: 5, borderRadius: '50%', bgcolor: sm.dot,
+            ...(sm.pulse && {
+              animation: 'bnStatusPulse 1.8s ease-in-out infinite',
+              '@keyframes bnStatusPulse': {
+                '0%,100%': { opacity: 1 }, '50%': { opacity: 0.35 },
+              },
+            }),
+          }} />
+          {sm.label}
+        </Stack>
+      </Box>
+
+      {/* ------- CONTENT ------- */}
+      <Box sx={{ px: 1.5, pt: 1.25, pb: 1.5 }}>
+        {/* Title + subtitle */}
+        <Typography sx={{ fontSize: 13, fontWeight: 700, color: 'text.primary', lineHeight: 1.3 }} noWrap>
+          {banner.title}
+        </Typography>
         {banner.subtitle && (
-          <Typography variant="caption" color="text.secondary" sx={{ fontSize: 11, display: 'block', mb: 0.75 }} noWrap>
+          <Typography sx={{ fontSize: 11, color: 'text.secondary', mt: 0.25, lineHeight: 1.35 }} noWrap>
             {banner.subtitle}
           </Typography>
         )}
 
-        {/* Metrics row */}
-        <Stack direction="row" alignItems="center" spacing={1.25} sx={{ mt: 0.75 }}>
-          <Stack direction="row" alignItems="center" spacing={0.375}>
-            <Iconify icon="solar:eye-linear" width={11} sx={{ color: 'text.disabled' }} />
-            <Typography variant="caption" sx={{ fontSize: 10.5, fontFamily: 'monospace', color: 'text.secondary' }}>
-              {fmtNumber(banner.impression_count ?? 0)}
-            </Typography>
-          </Stack>
-          <Stack direction="row" alignItems="center" spacing={0.375}>
-            <Iconify icon="solar:cursor-linear" width={11} sx={{ color: 'text.disabled' }} />
-            <Typography variant="caption" sx={{ fontSize: 10.5, fontFamily: 'monospace', color: 'text.secondary' }}>
-              {fmtNumber(banner.click_count ?? 0)}
-            </Typography>
-          </Stack>
-          {ctr && (
-            <Box sx={{
-              display: 'inline-flex', alignItems: 'center',
-              px: 0.625, py: 0.125, borderRadius: 0.5,
-              bgcolor: 'grey.100',
-              fontSize: 10, fontWeight: 700, fontFamily: 'monospace', color: 'text.primary',
-            }}>
-              {ctr}% CTR
+        {/* Schedule progress */}
+        {hasSchedule && (
+          <Box sx={{ mt: 1 }}>
+            <Stack direction="row" alignItems="center" spacing={0.5} sx={{ mb: 0.4 }}>
+              <Iconify icon="solar:calendar-linear" width={10} sx={{ color: 'text.disabled' }} />
+              <Typography sx={{ fontSize: 9.5, color: 'text.disabled', fontFamily: 'monospace', fontWeight: 600 }}>
+                {fmtDate(banner.start_at)} → {fmtDate(banner.end_at)}
+              </Typography>
+              <Box sx={{ flex: 1 }} />
+              <Typography sx={{
+                fontSize: 9.5, fontWeight: 700,
+                color: now > endTs ? 'error.main' : daysLeft <= 3 ? 'warning.dark' : 'text.secondary',
+              }}>
+                {scheduleHint}
+              </Typography>
+            </Stack>
+            <Box sx={{ height: 3, bgcolor: 'grey.100', borderRadius: 2, overflow: 'hidden' }}>
+              <Box sx={{
+                width: `${progressPct}%`,
+                height: '100%',
+                bgcolor: now > endTs ? 'error.main' : pm.color,
+                transition: 'width .4s ease',
+              }} />
             </Box>
-          )}
-          <Box sx={{ flex: 1 }} />
-          {banner.end_at && (
-            <Typography variant="caption" color="text.disabled" sx={{ fontSize: 10, fontFamily: 'monospace' }}>
-              {fmtDate(banner.end_at)}
+          </Box>
+        )}
+
+        {/* KPI grid */}
+        <Stack
+          direction="row"
+          divider={<Box sx={{ width: 1, bgcolor: 'divider', alignSelf: 'stretch', my: 0.5 }} />}
+          sx={{
+            mt: 1.25, py: 1, px: 1,
+            bgcolor: 'grey.50',
+            borderRadius: 1,
+            border: 1, borderColor: 'divider',
+          }}
+          spacing={1}
+        >
+          <KpiCell
+            icon="solar:eye-linear"
+            label="Imp"
+            value={fShortenNumber(banner.impressions)}
+            trend={banner.trend_impression}
+          />
+          <KpiCell
+            icon="solar:cursor-linear"
+            label="Click"
+            value={fShortenNumber(banner.clicks)}
+            trend={banner.trend_click}
+          />
+          <KpiCell
+            icon="solar:bolt-linear"
+            label="CTR"
+            value={`${banner.ctr.toFixed(2)}%`}
+            sublabel={banner.conversion_rate ? `CR ${banner.conversion_rate.toFixed(1)}%` : '—'}
+          />
+          <KpiCell
+            icon="solar:dollar-linear"
+            label="Rev"
+            value={banner.revenue_attributed ? fmtVNDCompact(banner.revenue_attributed, 'VND', { showCurrencySymbol: true }) : '—'}
+            sublabel={banner.conversion_count ? `${fmtNumber(banner.conversion_count)} đơn` : '0 đơn'}
+          />
+        </Stack>
+
+        {/* Bottom row: link target + tags + updated */}
+        <Stack direction="row" alignItems="center" spacing={0.75} sx={{ mt: 1, flexWrap: 'nowrap', minWidth: 0 }}>
+          <Tooltip title={banner.link_url ?? '—'}>
+            <Stack
+              direction="row" alignItems="center" spacing={0.375}
+              sx={{
+                px: 0.625, py: 0.25, borderRadius: 0.5,
+                bgcolor: lm.color + '14',
+                color: lm.color,
+                fontSize: 9.5, fontWeight: 700, letterSpacing: 0.2,
+                flexShrink: 0,
+              }}
+            >
+              <Iconify icon={lm.icon} width={10} />
+              {lm.label}
+            </Stack>
+          </Tooltip>
+          {(banner.tags ?? []).slice(0, 2).map((t) => (
+            <Typography
+              key={t}
+              sx={{
+                fontSize: 9.5, fontWeight: 600, color: 'text.disabled',
+                fontFamily: 'monospace',
+                px: 0.5, py: 0.1,
+                bgcolor: 'grey.100', borderRadius: 0.5,
+                flexShrink: 0,
+              }}
+              noWrap
+            >
+              #{t}
             </Typography>
+          ))}
+          <Box sx={{ flex: 1, minWidth: 0 }} />
+          {banner.updated_by && (
+            <Tooltip title={`${banner.updated_by} · ${fmtRelative(banner.updated_at)}`}>
+              <Stack direction="row" alignItems="center" spacing={0.3} sx={{ flexShrink: 0 }}>
+                <Iconify icon="solar:user-linear" width={10} sx={{ color: 'text.disabled' }} />
+                <Typography sx={{ fontSize: 9.5, color: 'text.disabled', fontWeight: 600 }} noWrap>
+                  {banner.updated_by.split(' ').slice(-1)[0]}
+                </Typography>
+              </Stack>
+            </Tooltip>
           )}
         </Stack>
       </Box>

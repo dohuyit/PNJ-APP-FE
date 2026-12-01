@@ -359,7 +359,7 @@ function ServiceCallouts({ callouts, dense }) {
               flexShrink: 0,
             }}
           >
-            <Iconify icon={c.icon ?? 'solar:box-bold'} width={20} />
+            <Iconify icon={c.icon ?? 'solar:box-linear'} width={20} />
           </Box>
           <Box sx={{ minWidth: 0 }}>
             <Typography sx={{ fontSize: 13, fontWeight: 800, lineHeight: 1.1 }}>{c.label}</Typography>

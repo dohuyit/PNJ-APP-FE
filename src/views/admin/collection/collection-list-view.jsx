@@ -10,7 +10,7 @@ import CollectionsOutlined from '@mui/icons-material/CollectionsOutlined';
 import NewReleasesOutlined from '@mui/icons-material/NewReleasesOutlined';
 import FavoriteBorderOutlined from '@mui/icons-material/FavoriteBorderOutlined';
 import {
-  Avatar, Box, Button, Grid, LinearProgress, Stack, Typography,
+  Box, Button, Grid, LinearProgress, Stack, Typography,
 } from '@mui/material';
 
 import { adminPaths } from 'src/routes/paths';
@@ -18,6 +18,7 @@ import { adminPaths } from 'src/routes/paths';
 import { fmtDate, fmtRelative, fmtNumber } from 'src/utils/format';
 
 import { DashboardContent } from 'src/layouts/dashboard';
+import { ImgWire } from 'src/views/admin/_shared/img-wire';
 import { KpiCard } from 'src/views/admin/_shared/kpi-card';
 import { useGetCollectionList } from 'src/actions/admin/collection';
 import { RowActionsMenu } from 'src/views/admin/_shared/row-actions-menu';
@@ -121,17 +122,7 @@ export function CollectionListView({ embedded = false } = {}) {
       field: 'name', headerName: 'Bộ sưu tập', width: 260,
       renderCell: (p) => (
         <Stack direction="row" spacing={1.5} alignItems="center">
-          <Avatar
-            src={p.row.cover ?? '-'}
-            variant="rounded"
-            sx={{
-              width: 72, height: 44,
-              bgcolor: 'grey.50', border: 1, borderColor: 'grey.200',
-              flexShrink: 0,
-            }}
-          >
-            <Iconify icon="solar:gallery-linear" width={18} sx={{ color: 'text.disabled' }} />
-          </Avatar>
+          <ImgWire width={72} height={44} label={p.row.name} />
           <Stack sx={{ minWidth: 0 }}>
             <Typography sx={{ fontWeight: 700, fontSize: 13.5 }} noWrap>
               {p.row.name ?? '-'}

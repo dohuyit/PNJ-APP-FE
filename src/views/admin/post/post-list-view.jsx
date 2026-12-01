@@ -10,7 +10,7 @@ import ScheduleOutlined from '@mui/icons-material/ScheduleOutlined';
 import EditNoteOutlined from '@mui/icons-material/EditNoteOutlined';
 import CheckCircleOutlined from '@mui/icons-material/CheckCircleOutlined';
 import {
-  Avatar, Box, Button, Chip, Drawer, FormControlLabel, Grid, IconButton,
+  Box, Button, Chip, Drawer, FormControlLabel, Grid, IconButton,
   Stack, Switch, TextField, Tooltip, Typography,
 } from '@mui/material';
 
@@ -20,6 +20,7 @@ import { fmtDate, fmtNumber, fmtRelative } from 'src/utils/format';
 
 import { useGetPostList } from 'src/actions/admin/post';
 import { DashboardContent } from 'src/layouts/dashboard';
+import { ImgWire } from 'src/views/admin/_shared/img-wire';
 import { KpiCard } from 'src/views/admin/_shared/kpi-card';
 import { useGetPostCategoryList } from 'src/actions/admin/post';
 import { RowActionsMenu } from 'src/views/admin/_shared/row-actions-menu';
@@ -256,13 +257,7 @@ export function PostListView({ embedded = false } = {}) {
       field: 'title', headerName: 'Bài viết', width: 360,
       renderCell: (p) => (
         <Stack direction="row" spacing={1.5} alignItems="center">
-          <Avatar
-            src={p.row.thumbnail ?? '-'}
-            variant="rounded"
-            sx={{ width: 64, height: 42, bgcolor: 'grey.100', border: 1, borderColor: 'grey.200', flexShrink: 0 }}
-          >
-            <Iconify icon="solar:gallery-linear" width={16} sx={{ color: 'text.disabled' }} />
-          </Avatar>
+          <ImgWire width={64} height={42} label={p.row.title} />
           <Stack sx={{ minWidth: 0 }}>
             <Stack direction="row" alignItems="center" spacing={0.5}>
               <Typography sx={{ fontWeight: 600, fontSize: 13 }} noWrap>

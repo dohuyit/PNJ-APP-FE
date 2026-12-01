@@ -4,12 +4,13 @@
 
 import { useState } from 'react';
 
-import { Avatar, Chip, IconButton, Stack, Typography } from '@mui/material';
+import { Chip, IconButton, Stack, Typography } from '@mui/material';
 
 import { adminPaths } from 'src/routes/paths';
 
 import { fmtVND } from 'src/utils/format';
 
+import { ImgWire } from 'src/views/admin/_shared/img-wire';
 import { SimpleListView } from 'src/views/admin/_shared/simple-list-view';
 import { COMMON_STATUS_COLOR, COMMON_STATUS_LABEL } from 'src/theme/pnj/status-colors';
 
@@ -28,9 +29,7 @@ export function PaymentMethodListView({ embedded = false } = {}) {
     {
       field: 'logo', headerName: '', width: 80, sortable: false,
       renderCell: (p) => (
-        <Avatar src={p.row.logo_file_id ?? '-'} variant="rounded" sx={{ width: 56, height: 28, bgcolor: 'grey.100' }}>
-          <Iconify icon="solar:card-linear" width={16} sx={{ color: 'text.disabled' }} />
-        </Avatar>
+        <ImgWire width={56} height={28} icon="solar:tag-linear" label={p.row.name} />
       ),
     },
     {

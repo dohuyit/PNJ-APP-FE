@@ -7,7 +7,7 @@ import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined';
 import LocalShippingOutlined from '@mui/icons-material/LocalShippingOutlined';
 import PendingActionsOutlined from '@mui/icons-material/PendingActionsOutlined';
 import {
-  Avatar, Badge, Box, Button, Chip, Drawer, FormControlLabel,
+  Badge, Box, Button, Chip, Drawer, FormControlLabel,
   Grid, IconButton, Stack, Switch, Tab, Tabs, TextField, Typography,
 } from '@mui/material';
 
@@ -17,6 +17,7 @@ import { RouterLink } from 'src/routes/components';
 import { fmtVND, fmtDateTime, fmtNumber } from 'src/utils/format';
 
 import { DashboardContent } from 'src/layouts/dashboard';
+import { ImgWire } from 'src/views/admin/_shared/img-wire';
 import { KpiCard } from 'src/views/admin/_shared/kpi-card';
 import { RowActionsMenu } from 'src/views/admin/_shared/row-actions-menu';
 import { useGetOrderList, useGetOrderStatusCount } from 'src/actions/admin/order';
@@ -97,13 +98,7 @@ const makeColumns = ({ onView } = {}) => [
               },
             }}
           >
-            <Avatar
-              src={it.image}
-              variant="rounded"
-              sx={{ width: 42, height: 42, bgcolor: 'grey.100', flexShrink: 0 }}
-            >
-              <Iconify icon="solar:box-linear" width={16} />
-            </Avatar>
+            <ImgWire width={42} height={42} label={it.name} />
           </Badge>
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography variant="body2" noWrap sx={{ fontWeight: 600, fontSize: 12.5 }}>

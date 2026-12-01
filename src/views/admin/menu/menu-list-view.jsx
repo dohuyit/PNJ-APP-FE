@@ -174,11 +174,11 @@ function MenuCard({ meta, location }) {
                   </Typography>
                   {item.badge && (
                     <Chip
-                      label={item.badge}
+                      label={item.badge?.text ?? item.badge}
                       size="small"
                       sx={{
                         height: 15, fontSize: 9, fontWeight: 700, letterSpacing: 0.3,
-                        bgcolor: palette.color, color: 'common.white',
+                        bgcolor: item.badge?.color ?? palette.color, color: 'common.white',
                         '& .MuiChip-label': { px: 0.6 },
                       }}
                     />

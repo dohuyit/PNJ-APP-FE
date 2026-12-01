@@ -67,6 +67,9 @@ export function FormDrawer({
   footer,
   children,
   disableBackdropClose,
+  bodyPadding,         // override px/py của body wrapper; 0 = flush
+  bodyBg,              // override bgcolor Scrollbar; vd 'background.paper'
+  disableBodyScrollbar, // true = không wrap trong Scrollbar, body = flex full-height
 }) {
   // Giữ ref restore để cleanup chuẩn dù prop `open` toggle nhanh.
   const restoreRef = useRef(null);
@@ -135,9 +138,30 @@ export function FormDrawer({
       {/* Body — SimpleBar overlay scroll (chỉ 1 thanh, không chiếm width).
           Scrollbar nhuộm grey.50 để match grey wrapper của form bên trong.
           Padding Box > mx/my (-3/-2.5) của form wrapper → cards cách Paper một khoảng đều. */}
-      <Scrollbar fillContent={false} sx={{ flex: 1, minHeight: 0, bgcolor: 'grey.50' }}>
-        <Box sx={{ px: { xs: 2, md: 4 }, py: { xs: 2, md: 4 } }}>{children}</Box>
-      </Scrollbar>
+      {disableBodyScrollbar ? (
+        <Box sx={{
+          flex: 1,
+          minHeight: 0,
+          display: 'flex',
+          flexDirection: 'column',
+          overflow: 'hidden', // chặn children tràn vào vùng footer
+          bgcolor: bodyBg ?? 'grey.50',
+          px: bodyPadding ?? { xs: 2, md: 4 },
+          py: bodyPadding ?? { xs: 2, md: 4 },
+        }}>
+          {children}
+        </Box>
+      ) : (
+        <Scrollbar fillContent={false} sx={{ flex: 1, minHeight: 0, bgcolor: bodyBg ?? 'grey.50' }}>
+          <Box sx={{
+            px: bodyPadding ?? { xs: 2, md: 4 },
+            py: bodyPadding ?? { xs: 2, md: 4 },
+            height: bodyPadding === 0 ? '100%' : 'auto',
+          }}>
+            {children}
+          </Box>
+        </Scrollbar>
+      )}
 
       {/* Footer */}
       {footer && (

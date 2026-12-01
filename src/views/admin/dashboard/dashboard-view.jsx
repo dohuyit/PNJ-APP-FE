@@ -14,6 +14,7 @@ import { fmtVND, fmtNumber } from 'src/utils/format';
 
 import { DashboardContent } from 'src/layouts/dashboard';
 import { useGetGoldPrices } from 'src/actions/gold-price/gold-price';
+import { ImgWire } from 'src/views/admin/_shared/img-wire';
 import { m, AnimatePresence, scaleIn, staggerContainer, hoverLift, useCountUp, useRealtimeClock } from 'src/views/admin/_shared/motion';
 import {
   useGetDashboardKpi, useGetRevenueSeries, useGetTopProducts, useGetOrderStatusBreakdown,
@@ -1205,7 +1206,7 @@ export function DashboardView() {
                       }}>
                         {i + 1}
                       </Box>
-                      <Avatar src={p.image} variant="rounded" sx={{ width: 36, height: 36, bgcolor: 'grey.100' }} />
+                      <ImgWire width={36} height={36} label={p.name} />
                       <Box sx={{ flex: 1, minWidth: 0 }}>
                         <Typography variant="body2" sx={{ fontSize: 12.5, fontWeight: 600 }} noWrap>{p.name}</Typography>
                         <Stack direction="row" alignItems="center" spacing={0.75}>

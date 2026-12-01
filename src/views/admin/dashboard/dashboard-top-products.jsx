@@ -2,9 +2,11 @@
 
 'use client';
 
-import { Avatar, Card, CardContent, CardHeader, List, ListItem, Stack, Typography, LinearProgress, Box } from '@mui/material';
+import { Card, CardContent, CardHeader, List, ListItem, Stack, Typography, LinearProgress, Box } from '@mui/material';
 
 import { fmtNumber, fmtVND } from 'src/utils/format';
+
+import { ImgWire } from 'src/views/admin/_shared/img-wire';
 
 export function DashboardTopProducts({ items }) {
   const max = Math.max(...items.map((i) => i.sold_count), 1);
@@ -16,7 +18,7 @@ export function DashboardTopProducts({ items }) {
           {items.map((item, i) => (
             <ListItem key={item.id} disableGutters sx={{ py: 1.25, borderBottom: i === items.length - 1 ? 0 : 1, borderColor: 'grey.100' }}>
               <Stack direction="row" spacing={2} alignItems="center" sx={{ width: '100%' }}>
-                <Avatar src={item.image} variant="rounded" sx={{ width: 40, height: 40 }} />
+                <ImgWire width={40} height={40} label={item.name} />
                 <Box sx={{ flex: 1, minWidth: 0 }}>
                   <Typography variant="body2" fontWeight={600} noWrap>{item.name}</Typography>
                   <Stack direction="row" spacing={2} sx={{ mt: 0.25 }}>

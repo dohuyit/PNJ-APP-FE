@@ -1,83 +1,51 @@
 // Page — /api/v1/commerce/page/*
+// ⚠️ MOCK MODE
 import { useMemo } from 'react';
-import useSWR, { mutate } from 'swr';
 
-import axiosInstance, { fetcher } from 'src/lib/axios';
-
-const swrOptions = {
-    revalidateIfStale: false,
-    revalidateOnFocus: false,
-    revalidateOnReconnect: false,
-};
+// import useSWR, { mutate } from 'swr';
+// import axiosInstance, { fetcher } from 'src/lib/axios';
+import { mockPages, mockListResponse, mockSearch, mockFindById } from 'src/mock-data';
 
 export const CONST_PAGE_TYPE = [
-    { id: 'about', label: 'Giới thiệu' },
-    { id: 'guide', label: 'Hướng dẫn' },
+    { id: 'company', label: 'Về công ty' },
     { id: 'policy', label: 'Chính sách' },
-    { id: 'service', label: 'Dịch vụ' },
+    { id: 'support', label: 'Hỗ trợ' },
 ];
 
 export const CONST_PAGE_STATUS = [
-    { id: 'active', label: 'Đang hiển thị', color: 'success' },
+    { id: 'published', label: 'Đã đăng', color: 'success' },
+    { id: 'draft', label: 'Nháp', color: 'default' },
     { id: 'inactive', label: 'Tạm ẩn', color: 'warning' },
 ];
 
-export const useGetPageList = (params = {}, fetched = true) => {
-    const queryString = new URLSearchParams(
-        Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== '')
-    ).toString();
-    let url = '/api/v1/commerce/page/list';
-    if (queryString) {
-        url += '?' + queryString;
-    }
-
-    const { data, isLoading, error, isValidating } = useSWR(fetched ? url : null, fetcher, {
-        ...swrOptions,
-        keepPreviousData: true,
-    });
-
-    return useMemo(() => ({
-        searchResults: data?.data?.items || [],
-        searchLoading: isLoading || isValidating,
-        searchError: error,
-        searchValidating: isValidating,
-        searchEmpty: !isLoading && !isValidating && !data?.data?.items?.length,
-        metaPage: data?.data?.meta?.page ?? 1,
-        metaPerPage: data?.data?.meta?.perPage ?? 20,
-        metaTotal: data?.data?.meta?.total ?? 0,
-        metaTotalPage: data?.data?.meta?.totalPage ?? 0,
-    }), [data, isLoading, isValidating, error]);
+export const useGetPageList = (params = {}, _fetched = true) => {
+    const paramsKey = JSON.stringify(params);
+    return useMemo(() => {
+        let items = mockSearch(mockPages, params.search, ['title', 'slug']);
+        if (params.group)  items = items.filter((x) => x.group === params.group);
+        if (params.status) items = items.filter((x) => x.status === params.status);
+        return mockListResponse(items, params);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [paramsKey]);
 };
 
-export const refreshPageList = async () => {
-    const prefix = '/api/v1/commerce/page/list';
-    await mutate(
-        (key) => typeof key === 'string' && key.startsWith(prefix),
-        undefined,
-        { revalidate: true }
-    );
-};
+export const refreshPageList = async () => {};
 
 export const actionGetPageDetail = async (idOrSlug) => {
-    const url = `/api/v1/commerce/page/${idOrSlug}/detail`;
-    const res = await axiosInstance.get(url);
-    return res;
+    const item = mockFindById(mockPages, idOrSlug)
+        ?? mockPages.find((p) => p.slug === idOrSlug)
+        ?? null;
+    return { data: { data: item } };
 };
 
-export const actionCreatePage = async (params) => {
-    const url = '/api/v1/commerce/page/create';
-    const res = await axiosInstance.post(url, params);
-    return res;
-};
+export const actionCreatePage = async (params) => ({
+    data: { data: { _id: `page-mock-${Date.now()}`, ...params } },
+});
 
-export const actionUpdatePage = async (_id, params) => {
-    const url = `/api/v1/commerce/page/${_id}/update`;
-    const res = await axiosInstance.post(url, params);
-    return res;
-};
+export const actionUpdatePage = async (_id, params) => ({
+    data: { data: { _id, ...params } },
+});
 
-export const actionDeletePage = async (_id) => {
-    const url = `/api/v1/commerce/page/${_id}/delete`;
-    const res = await axiosInstance.post(url);
-    return res;
-};
+export const actionDeletePage = async (_id) => ({
+    data: { data: { _id, deleted: true } },
+});

@@ -10,7 +10,7 @@ import LocalOfferOutlined from '@mui/icons-material/LocalOfferOutlined';
 import StorefrontOutlined from '@mui/icons-material/StorefrontOutlined';
 import Inventory2Outlined from '@mui/icons-material/Inventory2Outlined';
 import {
-  Avatar, Box, Button, Grid, LinearProgress, Stack, Typography,
+  Box, Button, Grid, LinearProgress, Stack, Typography,
 } from '@mui/material';
 
 import { adminPaths } from 'src/routes/paths';
@@ -19,6 +19,7 @@ import { fmtNumber } from 'src/utils/format';
 
 import { DashboardContent } from 'src/layouts/dashboard';
 import { useGetBrandList } from 'src/actions/admin/brand';
+import { ImgWire } from 'src/views/admin/_shared/img-wire';
 import { KpiCard } from 'src/views/admin/_shared/kpi-card';
 import { RowActionsMenu } from 'src/views/admin/_shared/row-actions-menu';
 import { COMMON_STATUS_COLOR, COMMON_STATUS_LABEL } from 'src/theme/pnj/status-colors';
@@ -119,17 +120,7 @@ export function BrandListView({ embedded = false } = {}) {
       field: 'name', headerName: 'Thương hiệu', width: 240,
       renderCell: (p) => (
         <Stack direction="row" spacing={1.5} alignItems="center">
-          <Avatar
-            src={p.row.logo ?? '-'}
-            variant="rounded"
-            sx={{
-              width: 44, height: 44,
-              bgcolor: 'grey.50', border: 1, borderColor: 'grey.200',
-              flexShrink: 0,
-            }}
-          >
-            <Iconify icon="solar:tag-linear" width={20} sx={{ color: 'text.disabled' }} />
-          </Avatar>
+          <ImgWire width={44} height={44} icon="solar:tag-linear" label={p.row.name} />
           <Stack sx={{ minWidth: 0 }}>
             <Stack direction="row" alignItems="center" spacing={0.75}>
               <Typography sx={{ fontWeight: 700, fontSize: 13.5 }} noWrap>

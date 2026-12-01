@@ -1,3 +1,3 @@
-import { ContentHubView } from 'src/views/admin/banner/content-hub-view';
-export const metadata = { title: 'Nội dung · PNJ Admin' };
-export default function Page() { return <ContentHubView defaultTab="banners" />; }
+import { BannerGalleryView } from 'src/views/admin/banner/banner-gallery-view';
+export const metadata = { title: 'Banner · PNJ Admin' };
+export default function Page() { return <BannerGalleryView />; }

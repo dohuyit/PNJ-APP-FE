@@ -2,10 +2,11 @@
 
 import { useState } from 'react';
 
-import { Avatar, IconButton, Stack, Typography } from '@mui/material';
+import { IconButton, Stack, Typography } from '@mui/material';
 
 import { adminPaths } from 'src/routes/paths';
 
+import { ImgWire } from 'src/views/admin/_shared/img-wire';
 import { SimpleListView } from 'src/views/admin/_shared/simple-list-view';
 import { COMMON_STATUS_COLOR, COMMON_STATUS_LABEL } from 'src/theme/pnj/status-colors';
 
@@ -25,9 +26,7 @@ export function BankListView({ embedded = false } = {}) {
     {
       field: 'logo', headerName: '', width: 70, sortable: false,
       renderCell: (p) => (
-        <Avatar src={p.row.logo_file_id ?? '-'} variant="rounded" sx={{ width: 48, height: 30, bgcolor: 'grey.100' }}>
-          <Iconify icon="solar:card-linear" width={16} sx={{ color: 'text.disabled' }} />
-        </Avatar>
+        <ImgWire width={48} height={30} icon="solar:tag-linear" label={p.row.short_name ?? p.row.name} />
       ),
     },
     {

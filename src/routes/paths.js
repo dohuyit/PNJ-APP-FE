@@ -103,6 +103,7 @@ const admin = {
     homeSection: { root: `${ROOTS.ADMIN}/home-section` },
     ecardCategory: { root: `${ROOTS.ADMIN}/ecard-category` },
     ecardTemplate: { root: `${ROOTS.ADMIN}/ecard-template` },
+    emailMarketing: { root: `${ROOTS.ADMIN}/email-marketing` },
     media: { root: `${ROOTS.ADMIN}/media` },
     campaignCalendar: { root: `${ROOTS.ADMIN}/campaign-calendar` },
     landingPage: {

@@ -48,7 +48,6 @@ export * from './activity-logs';
 export * from './documents';
 export * from './pages';
 export * from './url-redirects';
-export * from './media';
 export * from './consents';
 export * from './e-invoices';
 export * from './dashboard';

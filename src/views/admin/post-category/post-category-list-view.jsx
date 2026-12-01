@@ -5,7 +5,7 @@
 
 import { useMemo, useState } from 'react';
 
-import { Avatar, Box, Button, Grid, IconButton, Stack, Tooltip, Typography } from '@mui/material';
+import { Box, Button, Grid, IconButton, Stack, Tooltip, Typography } from '@mui/material';
 
 import { adminPaths } from 'src/routes/paths';
 
@@ -13,6 +13,7 @@ import { fmtNumber } from 'src/utils/format';
 
 import { DashboardContent } from 'src/layouts/dashboard';
 import { useGetPostCategoryList } from 'src/actions/admin/post';
+import { ImgWire } from 'src/views/admin/_shared/img-wire';
 import { RowActionsMenu } from 'src/views/admin/_shared/row-actions-menu';
 
 import { Iconify } from 'src/components/iconify';
@@ -65,13 +66,7 @@ function CategoryCard({ category, onEdit }) {
     >
       {/* Cover thumbnail */}
       <Box sx={{ position: 'relative', height: 120, bgcolor: 'grey.100', overflow: 'hidden' }}>
-        <Box
-          component="img"
-          src={category.cover}
-          alt={category.name}
-          loading="lazy"
-          sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-        />
+        <ImgWire width="100%" height={120} label={category.name} rounded={0} />
         {category.is_featured && (
           <Box sx={{
             position: 'absolute', top: 8, left: 8,

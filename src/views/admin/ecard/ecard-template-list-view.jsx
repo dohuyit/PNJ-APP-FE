@@ -12,6 +12,7 @@ import {
 import { adminPaths } from 'src/routes/paths';
 import { fmtNumber } from 'src/utils/format';
 import { DashboardContent } from 'src/layouts/dashboard';
+import { ImgWire } from 'src/views/admin/_shared/img-wire';
 import { m, fadeIn, staggerContainer } from 'src/views/admin/_shared/motion';
 
 import { Iconify } from 'src/components/iconify';
@@ -91,36 +92,7 @@ function TemplatePreviewDialog({ template, onClose, onEdit }) {
           border: 1, borderColor: 'divider',
           display: 'flex', flexDirection: 'column',
         }}>
-          {template.preview_url ? (
-            <Box
-              component="img"
-              src={template.preview_url}
-              alt={template.name}
-              sx={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover' }}
-            />
-          ) : (
-            <Box sx={{
-              width: '100%', height: '100%',
-              background: 'linear-gradient(135deg, #FEF3C7 0%, #FBBF24 100%)',
-              display: 'grid', placeItems: 'center',
-              color: 'warning.darker',
-            }}>
-              <Stack alignItems="center" spacing={1} sx={{ px: 3, textAlign: 'center' }}>
-                <Iconify icon="solar:letter-linear" width={48} />
-                <Typography sx={{ fontSize: 14, fontFamily: 'serif', fontWeight: 600, fontStyle: 'italic' }}>
-                  {template.name}
-                </Typography>
-                {template.default_message && (
-                  <Typography sx={{ fontSize: 11, fontStyle: 'italic', opacity: 0.75 }}>
-                    “{template.default_message}”
-                  </Typography>
-                )}
-                <Typography sx={{ fontSize: 10, letterSpacing: 0.4, textTransform: 'uppercase', opacity: 0.6 }}>
-                  PNJ · {cat?.name}
-                </Typography>
-              </Stack>
-            </Box>
-          )}
+          <ImgWire width="100%" height="100%" label={template.name} rounded={0} />
         </Box>
       </Box>
 
@@ -180,37 +152,7 @@ function TemplateCard({ template, category, onPreview, onEdit }) {
           position: 'relative',
           overflow: 'hidden',
         }}>
-          {template.preview_url ? (
-            <Box
-              component="img"
-              src={template.preview_url}
-              alt={template.name}
-              sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-              onError={(e) => { e.currentTarget.style.display = 'none'; }}
-              loading="lazy"
-            />
-          ) : (
-            <Box sx={{
-              width: '100%', height: '100%',
-              background: 'linear-gradient(135deg, #FEF3C7 0%, #FBBF24 100%)',
-              display: 'grid', placeItems: 'center',
-              color: 'warning.darker',
-            }}>
-              <Stack alignItems="center" spacing={0.75} sx={{ px: 2, textAlign: 'center' }}>
-                <Iconify icon="solar:letter-linear" width={28} />
-                <Typography sx={{
-                  fontSize: 11, fontFamily: 'serif', fontWeight: 600, fontStyle: 'italic',
-                }}>
-                  {template.name}
-                </Typography>
-                <Typography sx={{
-                  fontSize: 8, letterSpacing: 0.4, textTransform: 'uppercase', opacity: 0.5,
-                }}>
-                  PNJ
-                </Typography>
-              </Stack>
-            </Box>
-          )}
+          <ImgWire width="100%" height="100%" label={template.name} rounded={0} />
 
           <Chip
             label={stat.label}
@@ -316,13 +258,12 @@ export function EcardTemplateListView({ embedded = false } = {}) {
     <Wrap {...wrapProps}>
       {!embedded && (
         <PageHeader
-          title="Thư viện mẫu thiệp điện tử"
+          title="Email Marketing"
           subtitle={`${stats.total} mẫu · ${stats.active} đang dùng · ${fmtNumber(stats.totalUse)} lượt sử dụng`}
           breadcrumbs={[
             { label: 'PNJ Admin', href: adminPaths.dashboard },
             { label: 'Marketing' },
-            { label: 'Nội dung' },
-            { label: 'Thiệp điện tử' },
+            { label: 'Email Marketing' },
           ]}
           actions={
             <Button

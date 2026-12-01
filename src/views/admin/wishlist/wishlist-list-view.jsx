@@ -1,11 +1,12 @@
 'use client';
 
-import { Avatar, Box, Chip, IconButton, LinearProgress, Stack, Typography } from '@mui/material';
+import { Box, Chip, IconButton, LinearProgress, Stack, Typography } from '@mui/material';
 
 import { adminPaths } from 'src/routes/paths';
 
 import { fmtNumber, fmtVND } from 'src/utils/format';
 
+import { ImgWire } from 'src/views/admin/_shared/img-wire';
 import { SimpleListView } from 'src/views/admin/_shared/simple-list-view';
 
 import { Iconify } from 'src/components/iconify';
@@ -25,7 +26,7 @@ const columns = [
     field: 'product', headerName: 'Sản phẩm', flex: 1, minWidth: 260,
     renderCell: (p) => (
       <Stack direction="row" spacing={1.5} alignItems="center">
-        <Avatar src={p.row.image ?? '-'} variant="rounded" sx={{ width: 44, height: 44, bgcolor: 'grey.100' }} />
+        <ImgWire width={44} height={44} label={p.row.product_name} />
         <Box sx={{ minWidth: 0 }}>
           <Typography variant="body2" sx={{ fontWeight: 600, fontSize: 12.5 }} noWrap>{p.row.product_name ?? '-'}</Typography>
           <Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace', fontSize: 11 }}>{p.row.product_code ?? '-'}</Typography>
