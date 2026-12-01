@@ -366,7 +366,7 @@ const STATUS_TABS = [
   { value: 'cancelled', label: 'Đã huỷ' },
 ];
 
-export function OrderListView() {
+export function OrderListView({ embedded = false } = {}) {
   const { searchResults: ordersList, searchLoading: ordersLoading } = useGetOrderList();
   const { counts: ordersCounts = {} } = useGetOrderStatusCount();
   const [tab, setTab] = useState('all');
@@ -417,16 +417,19 @@ export function OrderListView() {
     return { total: ordersCounts.all, totalRevenue, paidRevenue, pending, shipping, completed };
   }, [ordersList, ordersCounts]);
 
-  return (
-    <DashboardContent disablePadding>
+  const body = (
       <Box sx={{
         bgcolor: 'background.paper',
         overflow: 'hidden',
       }}>
-        {/* Title row + view toggle */}
+        {/* Title row + view toggle (ẩn khi embed trong hub) */}
         <Stack
           direction="row" alignItems="center" spacing={1.5}
-          sx={{ px: { xs: 2, md: 2.5 }, py: 2, borderBottom: 1, borderColor: 'divider' }}
+          sx={{
+            px: { xs: 2, md: 2.5 }, py: 2,
+            borderBottom: 1, borderColor: 'divider',
+            display: embedded ? 'none' : 'flex',
+          }}
           flexWrap="wrap" rowGap={1}
         >
           <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -653,7 +656,10 @@ export function OrderListView() {
           </>
         )}
       </Box>
+  );
 
+  const drawers = (
+    <>
       <OrderAdvancedFilterDrawer
         open={advOpen}
         value={adv}
@@ -668,6 +674,9 @@ export function OrderListView() {
         onClose={() => setViewing(null)}
         onUpdateStatus={(o) => alert('Cập nhật trạng thái: ' + o.order_no)}
       />
-    </DashboardContent>
+    </>
   );
+
+  if (embedded) return <>{body}{drawers}</>;
+  return <DashboardContent disablePadding>{body}{drawers}</DashboardContent>;
 }

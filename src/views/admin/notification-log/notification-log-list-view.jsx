@@ -22,10 +22,12 @@ const CHANNEL = {
 };
 
 const STATUS = {
-  queued: { label: 'Đang chờ', color: 'default' },
-  sent: { label: 'Đã gửi', color: 'info' },
-  delivered: { label: 'Đã nhận', color: 'success' },
-  failed: { label: 'Thất bại', color: 'error' },
+  queued:    { label: 'Đang chờ', color: 'default' },
+  sent:      { label: 'Đã gửi',    color: 'info' },
+  delivered: { label: 'Đã nhận',   color: 'success' },
+  opened:    { label: 'Đã mở',     color: 'success' },
+  clicked:   { label: 'Đã click',  color: 'primary' },
+  failed:    { label: 'Thất bại',  color: 'error' },
 };
 
 const columns = [
@@ -48,7 +50,10 @@ const columns = [
   },
   {
     field: 'status', headerName: 'Trạng thái', width: 130,
-    renderCell: (p) => <Label color={STATUS[p.row.status].color} variant="filled">{STATUS[p.row.status].label}</Label>,
+    renderCell: (p) => {
+      const s = STATUS[p.row.status] ?? { label: p.row.status, color: 'default' };
+      return <Label color={s.color} variant="filled">{s.label}</Label>;
+    },
   },
   {
     field: 'sent_at', headerName: 'Gửi lúc', width: 180,

@@ -85,6 +85,7 @@ const admin = {
     },
 
     paymentMethod: { root: `${ROOTS.ADMIN}/payment-method` },
+    paymentConfig: { root: `${ROOTS.ADMIN}/payment-config` },
     bank: { root: `${ROOTS.ADMIN}/bank` },
     installmentPlan: { root: `${ROOTS.ADMIN}/installment-plan` },
 

@@ -79,16 +79,22 @@ export function Searchbar({ data: navItems = [], sx, ...other }) {
           display: 'flex',
           alignItems: 'center',
           [theme.breakpoints.up(breakpoint)]: {
-            pr: 1,
-            borderRadius: 1.5,
+            pl: 1.25, pr: 0.75, py: 0.5,
+            borderRadius: 1.25,
             cursor: 'pointer',
-            bgcolor: varAlpha(theme.vars.palette.grey['500Channel'], 0.08),
-            transition: theme.transitions.create('background-color', {
-              easing: theme.transitions.easing.easeInOut,
+            width: 320,
+            height: 40,
+            bgcolor: 'common.white',
+            border: 1,
+            borderColor: 'divider',
+            boxShadow: '0 1px 2px rgba(145,158,171,0.08)',
+            transition: theme.transitions.create(['background-color', 'border-color', 'box-shadow'], {
               duration: theme.transitions.duration.shortest,
             }),
             '&:hover': {
-              bgcolor: varAlpha(theme.vars.palette.grey['500Channel'], 0.16),
+              bgcolor: 'common.white',
+              borderColor: 'primary.light',
+              boxShadow: '0 2px 6px rgba(140,97,40,0.1)',
             },
           },
         },
@@ -99,23 +105,40 @@ export function Searchbar({ data: navItems = [], sx, ...other }) {
       <Box
         component={smUp ? 'span' : IconButton}
         sx={{
-          [theme.breakpoints.up(breakpoint)]: {
-            p: 1,
-            display: 'inline-flex',
-            color: 'action.active',
-          },
+          color: 'text.disabled',
+          display: 'inline-flex',
+          mr: { [breakpoint]: 1 },
         }}
       >
-        <SearchOutlined sx={{ width: 20, height: 20 }} />
+        <SearchOutlined sx={{ width: 18, height: 18 }} />
+      </Box>
+
+      <Box
+        sx={{
+          display: { xs: 'none', [breakpoint]: 'flex' },
+          flex: 1,
+          fontSize: 13,
+          color: 'text.disabled',
+          fontWeight: 500,
+          letterSpacing: 0.1,
+        }}
+      >
+        Tìm sản phẩm, đơn hàng, khách hàng…
       </Box>
 
       <Label
         sx={{
-          color: 'grey.800',
+          color: 'text.secondary',
           cursor: 'inherit',
-          bgcolor: 'common.white',
-          fontSize: theme.typography.pxToRem(12),
-          boxShadow: theme.vars.customShadows.z1,
+          bgcolor: 'grey.100',
+          fontSize: 10.5,
+          fontWeight: 700,
+          fontFamily: 'monospace',
+          letterSpacing: 0.5,
+          border: 0,
+          height: 20,
+          px: 0.75,
+          ml: 'auto',
           display: { xs: 'none', [breakpoint]: 'inline-flex' },
         }}
       >

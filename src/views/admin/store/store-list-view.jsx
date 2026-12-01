@@ -76,6 +76,7 @@ export function StoreListView({ embedded = false } = {}) {
     <>
       <SimpleListView
         embedded={embedded}
+        fullBleed
         title="Cửa hàng"
         subtitle={`${storesList.length} cửa hàng · TTKH / Store / Watch Store / Kiosk`}
         breadcrumbs={[{ label: 'PNJ Admin', href: adminPaths.dashboard }, { label: 'Cửa hàng' }]}

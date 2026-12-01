@@ -48,15 +48,9 @@ export function DetailDrawer({
       anchor="right"
       open={open}
       onClose={onClose}
-      sx={{
-        '& .MuiBackdrop-root': {
-          left: { xs: 0, md: 'var(--layout-nav-vertical-width, 280px)' },
-        },
-      }}
       PaperProps={{
         sx: {
           width: { xs: '100%', sm: typeof width === 'number' ? `${width}px` : width },
-          maxWidth: { xs: '100%', md: 'calc(100vw - var(--layout-nav-vertical-width, 280px) - 24px)' },
           display: 'flex',
           flexDirection: 'column',
         },

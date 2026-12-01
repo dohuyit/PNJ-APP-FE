@@ -54,11 +54,11 @@ export function OrderDetailView({ id }) {
           { label: o.order_no },
         ]}
         actions={
-          <>
-            <Button variant="outlined" startIcon={<Iconify icon="solar:printer-linear" width={16} />}>In phiếu</Button>
-            <Button variant="outlined" startIcon={<Iconify icon="solar:document-text-linear" width={16} />}>Xuất hoá đơn điện tử</Button>
-            <Button variant="outlined" color="error" startIcon={<Iconify icon="solar:refresh-linear" width={16} />}>Tạo yêu cầu thu đổi</Button>
-          </>
+          <Stack direction="row" spacing={1} flexWrap="wrap" rowGap={1}>
+            <Button size="small" variant="outlined" startIcon={<Iconify icon="solar:printer-linear" width={16} />}>In phiếu</Button>
+            <Button size="small" variant="outlined" startIcon={<Iconify icon="solar:document-text-linear" width={16} />}>Xuất hoá đơn ĐT</Button>
+            <Button size="small" variant="outlined" color="error" startIcon={<Iconify icon="solar:refresh-linear" width={16} />}>Yêu cầu thu đổi</Button>
+          </Stack>
         }
       />
 

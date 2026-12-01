@@ -116,16 +116,9 @@ export function FilterDrawer({ open, onClose, sections = [], value, onApply, tit
       anchor="right"
       open={open}
       onClose={onClose}
-      // Clamp để không tràn qua sidebar — giống pattern ở FormDrawer
-      sx={{
-        '& .MuiBackdrop-root': {
-          left: { xs: 0, md: 'var(--layout-nav-vertical-width, 280px)' },
-        },
-      }}
       PaperProps={{
         sx: {
           width: { xs: '100%', sm: 480 },
-          maxWidth: { xs: '100%', md: 'calc(100vw - var(--layout-nav-vertical-width, 280px) - 24px)' },
           display: 'flex',
           flexDirection: 'column',
           bgcolor: 'common.white',

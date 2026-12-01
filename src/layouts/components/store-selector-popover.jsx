@@ -25,7 +25,7 @@ const STATUS_COLOR = {
 function StoreRow({ store, selected, onPick }) {
   const status = STATUS_COLOR[store.status] ?? STATUS_COLOR.inactive;
   return (
-    <m.div variants={fadeIn}>
+    <m.div variants={fadeIn} whileHover={{ x: 2 }} transition={{ type: 'spring', stiffness: 400, damping: 30 }}>
       <ButtonBase
         onClick={onPick}
         sx={{
@@ -35,27 +35,40 @@ function StoreRow({ store, selected, onPick }) {
           alignItems: 'center',
           gap: 1,
           px: 1.25, py: 0.875,
+          position: 'relative',
           bgcolor: selected ? 'primary.lighter' : 'transparent',
-          borderLeft: 3,
-          borderLeftColor: selected ? 'primary.main' : 'transparent',
-          borderRadius: 0,
-          transition: 'background-color .12s, border-color .12s',
+          transition: 'background-color .15s',
+          '&::before': {
+            content: '""',
+            position: 'absolute', left: 0, top: 4, bottom: 4,
+            width: 3, borderRadius: 2,
+            bgcolor: selected ? 'primary.main' : 'transparent',
+            transition: 'background-color .2s',
+          },
           '&:hover': { bgcolor: selected ? 'primary.lighter' : 'grey.50' },
+          '&:hover::before': { bgcolor: selected ? 'primary.main' : 'grey.300' },
           textAlign: 'left',
         }}
       >
-        <Box sx={{
-          width: 24, height: 24, borderRadius: 0.75,
-          bgcolor: selected ? 'primary.main' + '22' : 'grey.100',
-          color: selected ? 'primary.main' : 'text.secondary',
-          display: 'grid', placeItems: 'center',
-        }}>
-          <Iconify icon="solar:shop-2-linear" width={13} />
-        </Box>
+        <m.div
+          animate={selected ? { scale: [1, 1.08, 1] } : { scale: 1 }}
+          transition={{ duration: 0.4 }}
+          style={{
+            width: 28, height: 28, borderRadius: 8,
+            background: selected
+              ? 'linear-gradient(135deg, #FDF5E6, #F0D9A8)'
+              : '#F4F6F8',
+            color: selected ? '#8C6128' : '#637381',
+            display: 'grid', placeItems: 'center',
+            boxShadow: selected ? 'inset 0 -1px 0 rgba(140,97,40,0.1)' : 'none',
+          }}
+        >
+          <Iconify icon={selected ? 'solar:shop-2-bold-duotone' : 'solar:shop-2-linear'} width={14} />
+        </m.div>
 
         <Box sx={{ minWidth: 0 }}>
           <Stack direction="row" spacing={0.75} alignItems="center">
-            <Typography sx={{ fontSize: 10, fontFamily: 'monospace', color: 'text.disabled', flexShrink: 0 }}>
+            <Typography sx={{ fontSize: 10, fontFamily: 'monospace', color: selected ? 'primary.dark' : 'text.disabled', fontWeight: 700, flexShrink: 0 }}>
               {store.code}
             </Typography>
             <Typography sx={{ fontSize: 12, fontWeight: 600, color: 'text.primary' }} noWrap>
@@ -68,10 +81,24 @@ function StoreRow({ store, selected, onPick }) {
         </Box>
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-          <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: status.bg }} />
-          {selected && (
-            <Iconify icon="solar:check-circle-bold" width={14} sx={{ color: 'primary.main' }} />
-          )}
+          <Box sx={{
+            width: 7, height: 7, borderRadius: '50%',
+            bgcolor: status.bg,
+            boxShadow: `0 0 0 2px ${status.bg}26`,
+          }} />
+          <AnimatePresence>
+            {selected && (
+              <m.div
+                initial={{ scale: 0, rotate: -90, opacity: 0 }}
+                animate={{ scale: 1, rotate: 0, opacity: 1 }}
+                exit={{ scale: 0, opacity: 0 }}
+                transition={{ type: 'spring', stiffness: 500, damping: 18 }}
+                style={{ display: 'grid', placeItems: 'center' }}
+              >
+                <Iconify icon="solar:check-circle-bold" width={15} sx={{ color: 'primary.main' }} />
+              </m.div>
+            )}
+          </AnimatePresence>
         </Box>
       </ButtonBase>
     </m.div>
@@ -109,75 +136,187 @@ export function StoreSelectorPopover({ sx }) {
     setSearch('');
   };
 
+  const activeStatus = isAllStores ? 'active' : (currentStore?.status ?? 'inactive');
+  const activeDot = STATUS_COLOR[activeStatus] ?? STATUS_COLOR.inactive;
+
   return (
     <>
-      <ButtonBase
-        onClick={popover.onOpen}
-        disableRipple
-        sx={[{
-          height: 36,
-          px: 1.25, py: 0.5,
-          bgcolor: popover.open ? 'grey.100' : 'background.paper',
-          border: 1, borderColor: 'divider',
-          borderRadius: 1,
-          display: 'inline-flex', alignItems: 'center', gap: 1,
-          transition: 'background-color .15s, border-color .15s',
-          '&:hover': { borderColor: 'text.disabled', bgcolor: 'grey.50' },
-        }, ...(Array.isArray(sx) ? sx : [sx])]}
+      <m.div
+        initial={{ opacity: 0, x: -8 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}
+        whileHover={{ y: -1 }}
+        whileTap={{ scale: 0.98 }}
+        style={{ display: 'inline-flex' }}
       >
-        <Box sx={{
-          width: 22, height: 22, borderRadius: 0.5,
-          bgcolor: isAllStores ? 'warning.lighter' : 'primary.lighter',
-          color:   isAllStores ? 'warning.dark'    : 'primary.main',
-          display: 'grid', placeItems: 'center', flexShrink: 0,
-        }}>
-          <Iconify icon={isAllStores ? 'solar:global-linear' : 'solar:shop-2-linear'} width={12} />
-        </Box>
+        <ButtonBase
+          onClick={popover.onOpen}
+          disableRipple
+          sx={[{
+            position: 'relative',
+            height: 40,
+            pl: 0.75, pr: { xs: 0.75, sm: 1.25 },
+            py: 0.5,
+            borderRadius: 1.25,
+            display: 'inline-flex', alignItems: 'center', gap: 1,
+            minWidth: { xs: 'auto', sm: 220 },
+            // Gradient border via mask — trông premium hơn 1px solid.
+            bgcolor: popover.open ? 'common.white' : 'background.paper',
+            border: 1,
+            borderColor: popover.open ? 'primary.main' : 'divider',
+            boxShadow: popover.open
+              ? '0 4px 14px rgba(140,97,40,0.14), inset 0 0 0 1px rgba(140,97,40,0.08)'
+              : '0 1px 2px rgba(145,158,171,0.08)',
+            transition: 'border-color .2s, box-shadow .25s ease, background-color .2s',
+            '&:hover': {
+              borderColor: 'primary.light',
+              boxShadow: '0 4px 12px rgba(140,97,40,0.1)',
+              bgcolor: 'common.white',
+            },
+            '&::before': popover.open ? {
+              content: '""',
+              position: 'absolute', inset: -2,
+              borderRadius: 'inherit',
+              background: 'linear-gradient(135deg, rgba(140,97,40,0.25), rgba(140,97,40,0))',
+              zIndex: -1,
+              filter: 'blur(6px)',
+            } : undefined,
+          }, ...(Array.isArray(sx) ? sx : [sx])]}
+        >
+          <Box sx={{ position: 'relative', flexShrink: 0 }}>
+            <m.div
+              animate={popover.open ? { rotate: [0, -6, 6, 0] } : { rotate: 0 }}
+              transition={{ duration: 0.5 }}
+              style={{
+                width: 30, height: 30, borderRadius: 8,
+                display: 'grid', placeItems: 'center',
+                background: isAllStores
+                  ? 'linear-gradient(135deg, #FFF4D6, #FFE7A8)'
+                  : 'linear-gradient(135deg, #FDF5E6, #F7E0B9)',
+                color: isAllStores ? '#B76E00' : '#8C6128',
+                boxShadow: 'inset 0 -1px 0 rgba(140,97,40,0.08)',
+              }}
+            >
+              <Iconify icon={isAllStores ? 'solar:global-bold-duotone' : 'solar:shop-2-bold-duotone'} width={17} />
+            </m.div>
+            {/* Live status dot */}
+            <m.span
+              animate={{ scale: [1, 1.35, 1], opacity: [0.9, 0.5, 0.9] }}
+              transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+              style={{
+                position: 'absolute', bottom: -1, right: -1,
+                width: 10, height: 10, borderRadius: '50%',
+                background: activeDot.bg,
+                border: '2px solid #fff',
+              }}
+            />
+          </Box>
 
-        <Box sx={{ textAlign: 'left', minWidth: 0 }}>
-          <Typography sx={{ fontSize: 9.5, color: 'text.disabled', letterSpacing: 0.4, textTransform: 'uppercase', lineHeight: 1 }}>
-            Cửa hàng
-          </Typography>
-          <Typography sx={{ fontSize: 12, fontWeight: 600, color: 'text.primary', lineHeight: 1.1, mt: 0.1 }} noWrap>
-            {isAllStores ? 'Tất cả cửa hàng' : `${currentStore?.code ?? '—'} · ${currentStore?.name ?? ''}`}
-          </Typography>
-        </Box>
+          <Box sx={{ textAlign: 'left', minWidth: 0, flex: 1, display: { xs: 'none', sm: 'block' } }}>
+            <Stack direction="row" spacing={0.5} alignItems="center" sx={{ lineHeight: 1 }}>
+              <Typography sx={{ fontSize: 9, color: 'text.disabled', letterSpacing: 0.6, textTransform: 'uppercase', fontWeight: 700 }}>
+                Chi nhánh
+              </Typography>
+              {!isAllStores && currentStore?.code && (
+                <Chip
+                  label={currentStore.code}
+                  size="small"
+                  sx={{
+                    height: 13, fontSize: 9, fontWeight: 700, fontFamily: 'monospace',
+                    bgcolor: 'primary.lighter', color: 'primary.dark',
+                    border: 'none',
+                    '& .MuiChip-label': { px: 0.5 },
+                  }}
+                />
+              )}
+            </Stack>
+            <AnimatePresence mode="wait">
+              <m.div
+                key={isAllStores ? 'all' : currentStore?.id}
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 4 }}
+                transition={{ duration: 0.2 }}
+              >
+                <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: 'text.primary', lineHeight: 1.25, mt: 0.1 }} noWrap>
+                  {isAllStores ? 'Tất cả cửa hàng' : (currentStore?.name ?? '—')}
+                </Typography>
+              </m.div>
+            </AnimatePresence>
+          </Box>
 
-        <Iconify
-          icon="solar:alt-arrow-down-linear"
-          width={12}
-          sx={{
-            color: 'text.disabled',
-            transition: 'transform .2s',
-            transform: popover.open ? 'rotate(180deg)' : 'rotate(0)',
-          }}
-        />
-      </ButtonBase>
+          <m.div
+            animate={{ rotate: popover.open ? 180 : 0 }}
+            transition={{ type: 'spring', stiffness: 280, damping: 20 }}
+            style={{ display: 'grid', placeItems: 'center' }}
+          >
+            <Iconify
+              icon="solar:alt-arrow-down-bold"
+              width={13}
+              sx={{ color: popover.open ? 'primary.main' : 'text.disabled' }}
+            />
+          </m.div>
+        </ButtonBase>
+      </m.div>
 
       <CustomPopover
         open={popover.open}
         anchorEl={popover.anchorEl}
         onClose={() => { popover.onClose(); setSearch(''); }}
         slotProps={{
-          arrow: { placement: 'top-center' },
+          arrow: { placement: 'top-left' },
           paper: {
             sx: {
-              mt: 0.5, width: 340, overflow: 'hidden',
+              mt: 0.75,
+              width: { xs: 'calc(100vw - 24px)', sm: 360 },
+              maxWidth: 360,
+              overflow: 'hidden',
               border: 1, borderColor: 'divider',
+              borderRadius: 1.5,
+              boxShadow: '0 20px 48px -12px rgba(26,20,19,0.18), 0 4px 10px rgba(26,20,19,0.06)',
             },
           },
         }}
       >
-        <Box sx={{ px: 1.5, pt: 1.5, pb: 1 }}>
-          <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
-            <Iconify icon="solar:shop-2-linear" width={14} sx={{ color: 'text.secondary' }} />
-            <Typography sx={{ fontSize: 11.5, fontWeight: 700, color: 'text.primary', letterSpacing: 0.3, textTransform: 'uppercase' }}>
-              Chọn cửa hàng
-            </Typography>
+        {/* Header with gradient strip */}
+        <Box sx={{
+          position: 'relative',
+          px: 1.75, pt: 1.5, pb: 1.25,
+          background: 'linear-gradient(135deg, #FDF5E6 0%, #FFFFFF 70%)',
+          borderBottom: 1, borderColor: 'divider',
+        }}>
+          <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1.25 }}>
+            <m.div
+              initial={{ scale: 0.6, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ type: 'spring', stiffness: 300, damping: 18 }}
+              style={{
+                width: 28, height: 28, borderRadius: 8,
+                background: 'linear-gradient(135deg, #8C6128, #B76E00)',
+                color: '#fff',
+                display: 'grid', placeItems: 'center',
+                boxShadow: '0 4px 10px rgba(140,97,40,0.3)',
+              }}
+            >
+              <Iconify icon="solar:shop-2-bold-duotone" width={15} />
+            </m.div>
+            <Box sx={{ flex: 1, minWidth: 0 }}>
+              <Typography sx={{ fontSize: 11.5, fontWeight: 800, color: 'text.primary', letterSpacing: 0.3, textTransform: 'uppercase', lineHeight: 1.2 }}>
+                Chọn chi nhánh
+              </Typography>
+              <Typography sx={{ fontSize: 10.5, color: 'text.secondary', lineHeight: 1.2 }}>
+                Chuyển ngữ cảnh làm việc giữa các cửa hàng
+              </Typography>
+            </Box>
             <Chip
-              label={`${availableStores.length}`}
+              label={availableStores.length}
               size="small"
-              sx={{ ml: 'auto', height: 16, fontSize: 9.5, fontWeight: 700, bgcolor: 'grey.100' }}
+              sx={{
+                height: 20, fontSize: 10.5, fontWeight: 800,
+                bgcolor: 'common.white', color: 'primary.dark',
+                border: 1, borderColor: 'primary.light',
+                '& .MuiChip-label': { px: 0.75 },
+              }}
             />
           </Stack>
 
@@ -185,14 +324,20 @@ export function StoreSelectorPopover({ sx }) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             size="small" fullWidth
+            autoFocus
             placeholder="Tìm theo mã, tên, quận…"
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">
-                  <Iconify icon="solar:magnifer-linear" width={13} />
+                  <Iconify icon="solar:magnifer-linear" width={14} sx={{ color: 'text.disabled' }} />
                 </InputAdornment>
               ),
-              sx: { fontSize: 12 },
+              sx: {
+                fontSize: 12.5, bgcolor: 'common.white',
+                '& fieldset': { borderColor: 'divider' },
+                '&:hover fieldset': { borderColor: 'primary.light !important' },
+                '&.Mui-focused fieldset': { borderColor: 'primary.main !important', borderWidth: 1 },
+              },
             }}
           />
         </Box>

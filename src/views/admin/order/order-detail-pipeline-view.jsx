@@ -244,10 +244,10 @@ export function OrderDetailPipelineView({ id }) {
           { label: order.order_no },
         ]}
         actions={
-          <Stack direction="row" spacing={1}>
-            <Button variant="outlined" startIcon={<Iconify icon="solar:printer-linear" width={14} />}>In phiếu</Button>
-            <Button variant="outlined" startIcon={<Iconify icon="solar:document-linear" width={14} />}>Hoá đơn PDF</Button>
-            <Button variant="contained" color="warning" startIcon={<Iconify icon="solar:refresh-circle-bold" width={14} />}>Chuyển trạng thái</Button>
+          <Stack direction="row" spacing={1} flexWrap="wrap" rowGap={1}>
+            <Button size="small" variant="outlined" startIcon={<Iconify icon="solar:printer-linear" width={14} />}>In phiếu</Button>
+            <Button size="small" variant="outlined" startIcon={<Iconify icon="solar:document-linear" width={14} />}>Hoá đơn PDF</Button>
+            <Button size="small" variant="contained" color="warning" startIcon={<Iconify icon="solar:refresh-circle-bold" width={14} />}>Chuyển trạng thái</Button>
           </Stack>
         }
       />

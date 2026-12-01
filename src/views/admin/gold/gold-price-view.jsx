@@ -33,10 +33,12 @@ const Chart = dynamic(() => import('react-apexcharts'), { ssr: false });
 
 export function GoldPriceView() {
   const { searchResults: goldPricesHistory, searchLoading: goldLoading } = useGetGoldPriceHistory();
-  const goldTypesList = goldPricesHistory;
+  const goldTypesList = goldPricesCurrent;
   const theme = useTheme();
   const [region, setRegion] = useState('HCM');
-  const [chartType, setChartType] = useState(goldTypesList[0]?.code ?? '');
+  const [chartType, setChartType] = useState(goldTypesList[0]?.gold_type_code ?? '');
+  const [prices, setPrices] = useState(goldPricesCurrent);
+  const chartSeries = chartType ? goldPricesHistory.filter((h) => h.gold_type_code === chartType) : goldPricesHistory;
   if (goldLoading) {
     return (
       <DashboardContent disablePadding>
@@ -55,18 +57,16 @@ export function GoldPriceView() {
       </DashboardContent>
     );
   }
-  const [prices, setPrices] = useState(goldPricesCurrent);
-
   const series = [
-    { name: 'Mua vào', data: goldPricesHistory.map((h) => h.buy) },
-    { name: 'Bán ra', data: goldPricesHistory.map((h) => h.sell) },
+    { name: 'Mua vào', data: chartSeries.map((h) => h.buy) },
+    { name: 'Bán ra',  data: chartSeries.map((h) => h.sell) },
   ];
 
   const options = {
     chart: { type: 'line', toolbar: { show: false }, fontFamily: 'var(--pnj-font-sans)' },
     stroke: { curve: 'smooth', width: 3 },
     colors: [theme.palette.info.main, theme.palette.warning.main],
-    xaxis: { categories: goldPricesHistory.map((h) => h.ts.slice(5, 10)) },
+    xaxis: { categories: chartSeries.map((h) => h.ts?.slice(5, 10) ?? '') },
     yaxis: { labels: { formatter: (v) => (v / 1_000_000).toFixed(1) + 'tr' } },
     tooltip: { y: { formatter: (v) => fmtVND(v) } },
     grid: { borderColor: theme.palette.grey[200], strokeDashArray: 4 },
@@ -186,7 +186,7 @@ export function GoldPriceView() {
                   sx={{ minWidth: 160 }}
                 >
                   {goldTypesList.map((t) => (
-                    <MenuItem key={t.code} value={t.code}>{t.name}</MenuItem>
+                    <MenuItem key={t.gold_type_code} value={t.gold_type_code}>{t.gold_type_name}</MenuItem>
                   ))}
                 </TextField>
               }

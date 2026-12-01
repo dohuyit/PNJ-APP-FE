@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 
 // import useSWR, { mutate } from 'swr';
 // import axiosInstance, { fetcher } from 'src/lib/axios';
-import { mockStores, mockListResponse, mockSearch } from 'src/mock-data';
+import { mockStores, mockProvinces, mockListResponse, mockSearch } from 'src/mock-data';
 
 export const CONST_STORE_STATUS = [
     { id: 'active', label: 'Đang hoạt động', color: 'success' },
@@ -43,14 +43,11 @@ export const useGetStoreList = (params = {}, _fetched = true) => {
     }, [paramsKey]);
 };
 
-export const useGetStoreProvinces = (_fetched = true) => useMemo(() => {
-        const set = new Set(mockStores.map((s) => s.province));
-        return {
-            searchResults: Array.from(set).map((p) => ({ name: p })),
-            searchLoading: false,
-            searchError: null,
-        };
-    }, []);
+export const useGetStoreProvinces = (_fetched = true) => useMemo(() => ({
+    provinces: mockProvinces,
+    provincesLoading: false,
+    provincesError: null,
+}), []);
 
 export const refreshStoreList = async () => {};
 export const actionGetStoreDetail = async (_id) => {

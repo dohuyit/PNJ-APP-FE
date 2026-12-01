@@ -76,7 +76,7 @@ export function InventoryDashboardView() {
         subtitle="KPI realtime · SKU sắp hết · biến động gần đây"
         breadcrumbs={[{ label: 'PNJ Admin', href: adminPaths.dashboard }, { label: 'Tồn kho' }, { label: 'Tổng quan' }]}
         actions={
-          <Stack direction="row" spacing={1}>
+          <Stack direction="row" spacing={1} flexWrap="wrap" rowGap={1}>
             <Button size="small" variant="outlined" startIcon={<TuneOutlined sx={{ fontSize: 16 }} />} onClick={() => setAdjustOpen(true)}>
               Điều chỉnh
             </Button>

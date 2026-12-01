@@ -42,6 +42,7 @@ export function SimpleListView({
   nowrap = true,          // áp whiteSpace: nowrap vào cell
   createOpen: createOpenProp,       // controlled open state (optional) — dùng khi embedded trong hub-view
   onCloseCreate: onCloseCreateProp, // callback đóng drawer (optional, bắt buộc nếu createOpenProp dùng)
+  fullBleed = false,                // true: bỏ margin + border bọc ngoài, bảng chiếm full chiều ngang
 }) {
   const [search, setSearch] = useState('');
   const [toDelete, setToDelete] = useState(null);
@@ -181,11 +182,10 @@ export function SimpleListView({
       />
       <Box sx={{
         bgcolor: 'background.paper',
-        border: 1, borderColor: 'divider',
-        borderRadius: 1,
-        mx: { xs: 2, md: 3 },
-        mb: { xs: 2, md: 3 },
         overflow: 'hidden',
+        ...(fullBleed
+          ? { borderTop: 1, borderColor: 'divider' }
+          : { border: 1, borderColor: 'divider', borderRadius: 1, mx: { xs: 2, md: 3 }, mb: { xs: 2, md: 3 } }),
       }}>
         {body}
       </Box>

@@ -11,6 +11,7 @@ import LocalActivityOutlined from '@mui/icons-material/LocalActivityOutlined';
 import ImageOutlined from '@mui/icons-material/ImageOutlined';
 import EditNoteOutlined from '@mui/icons-material/EditNoteOutlined';
 import CreditCardOutlined from '@mui/icons-material/CreditCardOutlined';
+import TuneRoundedOutlined from '@mui/icons-material/TuneRounded';
 import StorefrontOutlined from '@mui/icons-material/StorefrontOutlined';
 import AdminPanelSettingsOutlined from '@mui/icons-material/AdminPanelSettingsOutlined';
 import SettingsOutlined from '@mui/icons-material/SettingsOutlined';
@@ -104,8 +105,9 @@ export const adminNavData = [
   {
     subheader: 'Hệ thống',
     items: [
-      { title: 'Nhân sự',              path: adminPaths.admin.root,   icon: ic(AdminPanelSettingsOutlined), permissions: NAV_PERMISSIONS.admin },
-      { title: 'Thông báo & cấu hình', path: adminPaths.setting.root, icon: ic(SettingsOutlined),           permissions: NAV_PERMISSIONS.setting },
+      { title: 'Nhân sự',              path: adminPaths.admin.root,         icon: ic(AdminPanelSettingsOutlined), permissions: NAV_PERMISSIONS.admin },
+      { title: 'Cấu hình thanh toán',  path: adminPaths.paymentConfig.root, icon: ic(TuneRoundedOutlined),        permissions: NAV_PERMISSIONS.payment },
+      { title: 'Thông báo & cấu hình', path: adminPaths.setting.root,       icon: ic(SettingsOutlined),           permissions: NAV_PERMISSIONS.setting },
     ],
   },
 ];

@@ -24,6 +24,12 @@ const nextConfig = {
 
     return config;
   },
+  async rewrites() {
+    return [
+      // Proxy Cas AddressKit (no CORS headers) — called from client-side SWR hook.
+      { source: '/api/address-kit/:path*', destination: 'https://production.cas.so/address-kit/:path*' },
+    ];
+  },
   ...(isStaticExport === 'true' && {
     output: 'export',
   }),

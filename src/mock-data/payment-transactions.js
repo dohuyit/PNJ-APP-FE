@@ -5,7 +5,7 @@
 import { mockOrders } from './orders';
 import { PAYMENT_METHOD_IDS } from './payment-methods';
 
-const MAP = {
+const METHOD_TO_ID = {
   cod:      PAYMENT_METHOD_IDS.COD,
   vnpay:    PAYMENT_METHOD_IDS.VNPAY,
   momo:     PAYMENT_METHOD_IDS.MOMO,
@@ -13,28 +13,37 @@ const MAP = {
   card_intl:PAYMENT_METHOD_IDS.CARD_INTL,
 };
 
+const GATEWAY_KEYS = ['vnpay', 'momo', 'zalopay', 'cod', 'card_intl'];
+
 export const mockPaymentTransactions = mockOrders.map((o, i) => {
-  const method = MAP[o.payment?.method] ?? PAYMENT_METHOD_IDS.VNPAY;
+  const gateway = GATEWAY_KEYS.includes(o.payment?.method) ? o.payment.method : 'vnpay';
+  const method = METHOD_TO_ID[gateway] ?? PAYMENT_METHOD_IDS.VNPAY;
   const payStatus = o.payment?.status ?? (o.status === 'delivered' || o.status === 'confirmed' ? 'paid' : o.status === 'canceled' ? 'refunded' : 'pending');
-  const txStatus = payStatus === 'paid' ? 'success'
-    : payStatus === 'refunded' ? 'refunded'
+  const isRefund = payStatus === 'refunded';
+  const status = payStatus === 'paid' ? 'success'
     : payStatus === 'pending' ? 'pending'
+    : isRefund ? 'refunded'
     : 'failed';
+  const type = isRefund ? 'refund' : status === 'pending' ? 'auth' : 'charge';
+  const code = `TX${String(i + 1).padStart(7, '0')}`;
   return {
     _id: `tx-${String(i + 1).padStart(5, '0')}`,
     id: `tx-${String(i + 1).padStart(5, '0')}`,
-    code: `TX${String(i + 1).padStart(7, '0')}`,
+    code,
+    reference: code,
     order_id: o._id,
     order_no: o.order_no,
     customer_id: o.customer_id,
     method_id: method,
+    gateway,
+    type,
     gateway_ref: `GW-${Math.floor(Math.random() * 9e6 + 1e6)}`,
     amount: o.grand_total,
     fee: Math.round(o.grand_total * 0.012),
     net_amount: o.grand_total - Math.round(o.grand_total * 0.012),
-    status: txStatus,
-    attempt: txStatus === 'failed' ? 2 : 1,
+    status,
+    attempt: status === 'failed' ? 2 : 1,
     created_at: o.created_at,
-    settled_at: txStatus === 'success' ? new Date(new Date(o.created_at).getTime() + 2 * 3600_000).toISOString() : null,
+    settled_at: status === 'success' ? new Date(new Date(o.created_at).getTime() + 2 * 3600_000).toISOString() : null,
   };
 });
