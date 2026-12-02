@@ -25,6 +25,7 @@ import {
 import { fCurrency } from 'src/utils/format-number';
 
 import { useGetBrandList } from 'src/actions/admin/brand';
+import { UploadField } from 'src/views/admin/_shared/upload-field';
 import { useGetAttributeSetList } from 'src/actions/admin/attribute';
 import { FieldLabel, SectionCard } from 'src/views/admin/_shared/section-card';
 
@@ -33,8 +34,7 @@ import { Iconify } from 'src/components/iconify';
 import { SlugInput } from 'src/components/common/slug-input';
 import { MoneyInput } from 'src/components/common/money-input';
 import { FormDrawer } from 'src/components/common/form-drawer';
-import { UploadField } from 'src/views/admin/_shared/upload-field';
-import { IconPicker, MuiIcon } from 'src/components/common/icon-picker';
+import { MuiIcon, IconPicker } from 'src/components/common/icon-picker';
 
 // ----------------------------------------------------------------------
 // Taxonomy thật của PNJ (lấy từ mega-menu pnj.com.vn)

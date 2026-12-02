@@ -1,8 +1,8 @@
 'use client';
 
 import {merge} from 'es-toolkit';
+import {useState, useEffect} from 'react';
 import {useBoolean} from 'minimal-shared/hooks';
-import {useEffect, useState} from 'react';
 
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
@@ -13,23 +13,20 @@ import Badge from '@mui/material/Badge';
 import Divider from '@mui/material/Divider';
 import Tooltip from '@mui/material/Tooltip';
 import MenuItem from '@mui/material/MenuItem';
+import {useTheme} from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
-import IconButton from '@mui/material/IconButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
-import HelpOutlineOutlined from '@mui/icons-material/HelpOutlineOutlined';
+import IconButton, {iconButtonClasses} from '@mui/material/IconButton';
 import FullscreenOutlined from '@mui/icons-material/FullscreenOutlined';
 import RuleFolderOutlined from '@mui/icons-material/RuleFolderOutlined';
 import FullscreenExitOutlined from '@mui/icons-material/FullscreenExitOutlined';
-import {useTheme} from '@mui/material/styles';
-import {iconButtonClasses} from '@mui/material/IconButton';
-
 
 import {adminPaths} from 'src/routes/paths';
 import {RouterLink} from 'src/routes/components';
 
-import {useSettingsContext} from 'src/components/settings';
 import {Iconify} from 'src/components/iconify';
+import {useSettingsContext} from 'src/components/settings';
 
 import {NavMobile} from './nav-mobile';
 import {NavVertical} from './nav-vertical';
@@ -42,11 +39,10 @@ import {MenuButton} from '../components/menu-button';
 import {HeaderSection} from '../core/header-section';
 import {LayoutSection} from '../core/layout-section';
 import {AccountDrawer} from '../components/account-drawer';
-import {WorkspacesPopover} from '../components/workspaces-popover';
-import {StoreSelectorPopover} from '../components/store-selector-popover';
 import {navData as dashboardNavData} from '../nav-config-dashboard';
 import {dashboardLayoutVars, dashboardNavColorVars} from './css-vars';
 import {NotificationsDrawer} from '../components/notifications-drawer';
+import {StoreSelectorPopover} from '../components/store-selector-popover';
 
 // Header approvals mock — số liệu công việc chờ xử lý.
 const APPROVALS = [
@@ -146,58 +142,6 @@ function FullscreenButton() {
     );
 }
 
-function HelpMenu() {
-    const [anchor, setAnchor] = useState(null);
-    return (
-        <>
-            <Tooltip title="Trợ giúp · Phím tắt">
-                <IconButton size="small" onClick={(e) => setAnchor(e.currentTarget)}>
-                    <HelpOutlineOutlined fontSize="small" />
-                </IconButton>
-            </Tooltip>
-            <Menu
-                open={!!anchor}
-                anchorEl={anchor}
-                onClose={() => setAnchor(null)}
-                anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-                transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-                slotProps={{ paper: { sx: { mt: 0.5, minWidth: 260 } } }}
-            >
-                <Box sx={{ px: 1.5, py: 1 }}>
-                    <Typography sx={{ fontSize: 10.5, fontWeight: 700, letterSpacing: 0.4, color: 'text.disabled', textTransform: 'uppercase' }}>
-                        Phím tắt
-                    </Typography>
-                </Box>
-                {[
-                    { k: 'Ctrl + K', v: 'Mở tìm kiếm' },
-                    { k: 'G then D',   v: 'Về Dashboard' },
-                    { k: 'G then O',   v: 'Đơn hàng' },
-                    { k: 'G then P',   v: 'Sản phẩm' },
-                    { k: 'Shift + ?',  v: 'Hiện phím tắt' },
-                ].map((row) => (
-                    <MenuItem key={row.k} dense sx={{ cursor: 'default' }}>
-                        <Chip label={row.k} size="small" sx={{ mr: 1, height: 18, fontSize: 10, fontFamily: 'monospace', bgcolor: 'grey.100' }} />
-                        <Typography sx={{ fontSize: 12.5 }}>{row.v}</Typography>
-                    </MenuItem>
-                ))}
-                <Divider sx={{ my: 0.5 }} />
-                <MenuItem component="a" href="https://pnj.com.vn" target="_blank" rel="noreferrer" onClick={() => setAnchor(null)}>
-                    <ListItemIcon sx={{ minWidth: 28 }}>
-                        <Iconify icon="solar:book-linear" width={18} />
-                    </ListItemIcon>
-                    <ListItemText primaryTypographyProps={{ fontSize: 13 }}>Tài liệu Admin</ListItemText>
-                </MenuItem>
-                <MenuItem component="a" href="mailto:support@pnj.com.vn" onClick={() => setAnchor(null)}>
-                    <ListItemIcon sx={{ minWidth: 28 }}>
-                        <Iconify icon="solar:chat-round-dots-linear" width={18} />
-                    </ListItemIcon>
-                    <ListItemText primaryTypographyProps={{ fontSize: 13 }}>Liên hệ hỗ trợ</ListItemText>
-                </MenuItem>
-            </Menu>
-        </>
-    );
-}
-
 // Stubs — mock removed; data rỗng cho tới khi view migrate sang useGetXxx hook.
 const _notifications = [];
 
@@ -277,9 +221,6 @@ export function DashboardLayout({sx, cssVars, children, slotProps, layoutQuery =
 
                     {/** @slot Fullscreen toggle */}
                     <FullscreenButton />
-
-                    {/** @slot Help / shortcuts */}
-                    <HelpMenu />
 
                     <Divider orientation="vertical" flexItem sx={{mx: 0.5, my: 1.25}}/>
 

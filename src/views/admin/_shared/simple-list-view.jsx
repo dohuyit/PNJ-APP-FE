@@ -4,7 +4,7 @@
 
 import { useMemo, useState } from 'react';
 
-import { Box, Button, Stack } from '@mui/material';
+import { Box, Button } from '@mui/material';
 
 import { RouterLink } from 'src/routes/components';
 
@@ -43,6 +43,7 @@ export function SimpleListView({
   createOpen: createOpenProp,       // controlled open state (optional) — dùng khi embedded trong hub-view
   onCloseCreate: onCloseCreateProp, // callback đóng drawer (optional, bắt buộc nếu createOpenProp dùng)
   fullBleed = false,                // true: bỏ margin + border bọc ngoài, bảng chiếm full chiều ngang
+  onRowClick,                       // (params) => void — row click handler, pass-through xuống DataTable
 }) {
   const [search, setSearch] = useState('');
   const [toDelete, setToDelete] = useState(null);
@@ -112,6 +113,7 @@ export function SimpleListView({
         rows={filtered}
         columns={columns}
         loading={loading}
+        onRowClick={onRowClick}
         paginationModel={pagination}
         onPaginationModelChange={setPagination}
         checkboxSelection={checkboxSelection}

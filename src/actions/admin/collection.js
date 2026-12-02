@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 
 // import useSWR, { mutate } from 'swr';
 // import axiosInstance, { fetcher } from 'src/lib/axios';
-import { mockCollections, mockListResponse, mockSearch } from 'src/mock-data';
+import { mockSearch, mockBrands, mockProducts, mockCollections, mockListResponse } from 'src/mock-data';
 
 export const CONST_COLLECTION_STATUS = [
     { id: 'draft', label: 'Nháp', color: 'default' },
@@ -32,3 +32,19 @@ export const actionGetCollectionDetail = async (_id) => {
 export const actionCreateCollection = async (params) => ({ data: { data: { _id: `col-mock-${Date.now()}`, ...params } } });
 export const actionUpdateCollection = async (_id, params) => ({ data: { data: { _id, ...params } } });
 export const actionDeleteCollection = async (_id) => ({ data: { data: { _id, deleted: true } } });
+
+export const useGetCollectionById = (id) => useMemo(() => ({
+    data: mockCollections.find((c) => c._id === id || c.id === id || c.slug === id) ?? null,
+    loading: false,
+}), [id]);
+
+export const useGetCollectionCrossModule = (collection) => {
+    const cid = collection?._id ?? collection?.id ?? null;
+    return useMemo(() => {
+        if (!cid) return { products: [], brand: null };
+        return {
+            products: (mockProducts ?? []).filter((p) => (p.collection_ids ?? []).includes(cid)),
+            brand: (mockBrands ?? []).find((b) => b._id === collection.brand_id) ?? null,
+        };
+    }, [cid, collection]);
+};

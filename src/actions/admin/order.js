@@ -4,7 +4,12 @@ import { useMemo } from 'react';
 
 // import useSWR, { mutate } from 'swr';
 // import axiosInstance, { fetcher } from 'src/lib/axios';
-import { mockOrders, mockListResponse, mockSearch } from 'src/mock-data';
+import {
+    mockOrders, mockSearch, mockReviews,
+    mockCustomers, mockMovements, mockEInvoices,
+    mockListResponse, mockReturnRequests, mockNotificationLogs,
+    mockInstallmentPlans, mockLoyaltyTransactions, mockPaymentTransactions,
+} from 'src/mock-data';
 
 export const CONST_ORDER_STATUS = [
     { id: 'pending', label: 'Chờ xác nhận', color: 'warning' },
@@ -70,3 +75,45 @@ export const actionGetOrderDetail = async (idOrNo) => {
 };
 export const actionChangeOrderStatus = async (_id, { status, note } = {}) => ({ data: { data: { _id, status, note } } });
 export const actionUpdateOrderAdminNote = async (_id, admin_note) => ({ data: { data: { _id, admin_note } } });
+
+// --- Detail view helpers (cross-module joins) ---
+
+export const useGetOrderById = (id) => useMemo(() => {
+    const data = mockOrders.find((o) => o._id === id || o.id === id || o.order_no === id || o.code === id) ?? null;
+    return { data, loading: false, error: null };
+}, [id]);
+
+export const useGetOrdersByCustomer = (customerId, { limit = 5 } = {}) => useMemo(() => {
+    if (!customerId) return { data: [], loading: false };
+    const items = mockOrders
+        .filter((o) => o.customer_id === customerId)
+        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+        .slice(0, limit);
+    return { data: items, loading: false };
+}, [customerId, limit]);
+
+export const useGetCustomerById = (id) => useMemo(() => {
+    const data = mockCustomers.find((c) => c._id === id || c.id === id) ?? null;
+    return { data, loading: false };
+}, [id]);
+
+export const useGetOrderCrossModule = (order) => {
+    const oid = order?._id ?? order?.id ?? null;
+    const cid = order?.customer_id ?? null;
+    return useMemo(() => {
+        if (!oid) return {
+            loyalty: [], reviews: [], returns: [], notifications: [],
+            movements: [], payments: [], einvoices: [], installments: [],
+        };
+        return {
+            loyalty:       (mockLoyaltyTransactions ?? []).filter((t) => t.order_id === oid),
+            reviews:       (mockReviews ?? []).filter((r) => r.order_id === oid || (cid && r.customer_id === cid)),
+            returns:       (mockReturnRequests ?? []).filter((r) => r.order_id === oid),
+            notifications: (mockNotificationLogs ?? []).filter((n) => n.order_id === oid).slice(0, 5),
+            movements:     (mockMovements ?? []).filter((m) => m.order_id === oid).slice(0, 3),
+            payments:      (mockPaymentTransactions ?? []).filter((p) => p.order_id === oid),
+            einvoices:     (mockEInvoices ?? []).filter((e) => e.order_id === oid),
+            installments:  (mockInstallmentPlans ?? []).filter((p) => p.order_id === oid),
+        };
+    }, [oid, cid]);
+};

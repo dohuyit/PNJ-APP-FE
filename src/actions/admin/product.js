@@ -4,7 +4,11 @@ import { useMemo } from 'react';
 
 // import useSWR, { mutate } from 'swr';
 // import axiosInstance, { fetcher } from 'src/lib/axios';
-import { mockProducts, mockListResponse, mockSearch } from 'src/mock-data';
+import {
+    mockSearch, mockOrders, mockBrands,
+    mockStores, mockReviews, mockProducts, mockVariants, mockInventory,
+    mockMovements, mockCategories, mockCollections, mockListResponse, mockProductLines,
+} from 'src/mock-data';
 
 export const CONST_PRODUCT_STATUS = [
     { id: 'draft', label: 'Nháp', color: 'default' },
@@ -67,3 +71,34 @@ export const actionCreateProduct = async (params) => ({ data: { data: { _id: `pr
 export const actionUpdateProduct = async (_id, params) => ({ data: { data: { _id, ...params } } });
 export const actionChangeProductStatus = async (_id, status) => ({ data: { data: { _id, status } } });
 export const actionDeleteProduct = async (_id) => ({ data: { data: { _id, deleted: true } } });
+
+// --- Detail view helpers (cross-module joins) ---
+
+export const useGetProductById = (id) => useMemo(() => {
+    const data = mockProducts.find((p) => p._id === id || p.id === id || p.slug === id) ?? null;
+    return { data, loading: false, error: null };
+}, [id]);
+
+export const useGetProductCrossModule = (product) => {
+    const pid = product?._id ?? product?.id ?? null;
+    return useMemo(() => {
+        if (!pid) return {
+            variants: [], inventory: [], reviews: [], movements: [], recentOrders: [],
+            brand: null, collections: [], line: null, category: null, stores: mockStores,
+        };
+        const variants = (mockVariants ?? []).filter((v) => v.product_id === pid);
+        const skus = new Set(variants.map((v) => v.sku));
+        return {
+            variants,
+            inventory: (mockInventory ?? []).filter((inv) => skus.has(inv.sku) || inv.product_id === pid),
+            reviews: (mockReviews ?? []).filter((r) => r.product_id === pid),
+            movements: (mockMovements ?? []).filter((m) => skus.has(m.sku) || m.product_id === pid).slice(0, 10),
+            recentOrders: (mockOrders ?? []).filter((o) => (o.items ?? []).some((it) => skus.has(it.sku))).slice(0, 10),
+            brand: (mockBrands ?? []).find((b) => b._id === product.brand_id) ?? null,
+            collections: (mockCollections ?? []).filter((c) => (product.collection_ids ?? []).includes(c._id)),
+            line: (mockProductLines ?? []).find((l) => l._id === product.product_line_id) ?? null,
+            category: (mockCategories ?? []).find((c) => c._id === product.category_id) ?? null,
+            stores: mockStores ?? [],
+        };
+    }, [pid, product]);
+};

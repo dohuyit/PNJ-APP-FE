@@ -1,5 +1,7 @@
 // src/views/admin/collection/collection-create-drawer.jsx
-// FormDrawer full-width 2 cột để tạo/sửa BST, thay cho page trống /collection/new.
+// FormDrawer full-width 2 cột để tạo/sửa BST — layout rework theo pattern brand-create-form.
+// Left (md=8): Thông tin chung · Câu chuyện BST · Hình ảnh (logo + banner landing) · Sản phẩm.
+// Right (md=4): Trạng thái & lịch · Nhãn hiển thị · SEO · Preview.
 
 'use client';
 
@@ -25,14 +27,13 @@ import { fDate } from 'src/utils/format-time';
 
 import { useGetBrandList } from 'src/actions/admin/brand';
 import { useGetProductList } from 'src/actions/admin/product';
+import { UploadField } from 'src/views/admin/_shared/upload-field';
 import { FieldLabel, SectionCard } from 'src/views/admin/_shared/section-card';
 
 import { Editor } from 'src/components/editor';
 import { Iconify } from 'src/components/iconify';
 import { SlugInput } from 'src/components/common/slug-input';
 import { FormDrawer } from 'src/components/common/form-drawer';
-import { UploadField } from 'src/views/admin/_shared/upload-field';
-
 
 // ----------------------------------------------------------------------
 
@@ -63,7 +64,12 @@ const EMPTY = {
   is_wedding: false,
   is_new_badge: true,
   is_featured_home: false,
+  logo_file_id: null,
+  logo_url: '',
   cover_file_id: null,
+  cover_url: '',
+  banner_file_id: null,
+  banner_url: '',
   seo: {
     title: '',
     description: '',
@@ -76,8 +82,8 @@ const EMPTY = {
 // ----------------------------------------------------------------------
 
 export function CollectionFormDrawer({ open, onClose, onSubmit, initial }) {
-  const brandsList = useGetBrandList().searchResults;
-  const productsList = useGetProductList().searchResults;
+  const { searchResults: brandsList = [] } = useGetBrandList();
+  const { searchResults: productsList = [] } = useGetProductList();
   const isEdit = !!initial;
   const [form, setForm] = useState(EMPTY);
   const [dirty, setDirty] = useState(false);
@@ -94,12 +100,12 @@ export function CollectionFormDrawer({ open, onClose, onSubmit, initial }) {
   const setSeo = (k, v) => { setForm((f) => ({ ...f, seo: { ...f.seo, [k]: v } })); setDirty(true); };
 
   const selectedBrand = useMemo(
-    () => brandsList.find((b) => b.id === form.brand_id),
-    [form.brand_id]
+    () => brandsList.find((b) => (b._id ?? b.id) === form.brand_id) ?? null,
+    [brandsList, form.brand_id],
   );
   const selectedProducts = useMemo(
-    () => productsList.filter((p) => form.product_ids?.includes(p.id)),
-    [form.product_ids]
+    () => productsList.filter((p) => form.product_ids?.includes(p._id ?? p.id)),
+    [productsList, form.product_ids],
   );
 
   const canSubmit = form.name.trim() && form.slug.trim();
@@ -111,6 +117,16 @@ export function CollectionFormDrawer({ open, onClose, onSubmit, initial }) {
       onClose();
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleUpload = (fileKey, urlKey) => (file) => {
+    if (file instanceof File) {
+      set(fileKey, `tmp-${Date.now()}`);
+      set(urlKey, URL.createObjectURL(file));
+    } else {
+      set(fileKey, null);
+      set(urlKey, '');
     }
   };
 
@@ -155,7 +171,7 @@ export function CollectionFormDrawer({ open, onClose, onSubmit, initial }) {
     >
       <Box sx={{ bgcolor: 'grey.50', mx: -3, my: -2.5, px: { xs: 2, md: 3 }, py: { xs: 2, md: 2.5 }, minHeight: '100%' }}>
         <Grid container spacing={2}>
-          {/* ============ LEFT COLUMN (md=8) ============ */}
+          {/* ============ LEFT (md=8) ============ */}
           <Grid size={{ xs: 12, md: 8 }}>
             <Stack spacing={2}>
               <SectionCard
@@ -163,7 +179,7 @@ export function CollectionFormDrawer({ open, onClose, onSubmit, initial }) {
                 title="Thông tin chung"
                 description="Tên, URL slug, thương hiệu sở hữu và mô tả ngắn hiển thị trên card BST."
               >
-                <Stack spacing={2.25}>
+                <Stack spacing={2}>
                   <Box>
                     <FieldLabel required>TÊN BỘ SƯU TẬP</FieldLabel>
                     <TextField
@@ -177,12 +193,7 @@ export function CollectionFormDrawer({ open, onClose, onSubmit, initial }) {
                   <Grid container spacing={2}>
                     <Grid size={{ xs: 12, md: 6 }}>
                       <FieldLabel required>SLUG URL</FieldLabel>
-                      <SlugInput
-                        label=""
-                        sourceName={form.name}
-                        value={form.slug}
-                        onChange={(v) => set('slug', v)}
-                      />
+                      <SlugInput label="" sourceName={form.name} value={form.slug} onChange={(v) => set('slug', v)} />
                     </Grid>
                     <Grid size={{ xs: 12, md: 6 }}>
                       <FieldLabel required>THƯƠNG HIỆU</FieldLabel>
@@ -192,9 +203,9 @@ export function CollectionFormDrawer({ open, onClose, onSubmit, initial }) {
                         onChange={(e) => set('brand_id', e.target.value)}
                       >
                         {brandsList.map((b) => (
-                          <MenuItem key={b.id} value={b.id}>
+                          <MenuItem key={b._id ?? b.id} value={b._id ?? b.id}>
                             <Stack direction="row" spacing={1} alignItems="center">
-                              <Avatar src={b.logo} variant="rounded" sx={{ width: 20, height: 20, bgcolor: 'grey.100' }} />
+                              <Avatar src={b.logo_url ?? b.logo} variant="rounded" sx={{ width: 20, height: 20, bgcolor: 'grey.100' }} />
                               <span>{b.name}</span>
                             </Stack>
                           </MenuItem>
@@ -218,10 +229,10 @@ export function CollectionFormDrawer({ open, onClose, onSubmit, initial }) {
 
               <SectionCard
                 icon={ArticleOutlined}
-                title="Nội dung chi tiết"
-                description="Mô tả dài và câu slogan hiển thị trên landing BST."
+                title="Câu chuyện bộ sưu tập"
+                description="Slogan + mô tả dài hiển thị trên landing BST."
               >
-                <Stack spacing={2.25}>
+                <Stack spacing={2}>
                   <Box>
                     <FieldLabel>SLOGAN / TAGLINE</FieldLabel>
                     <TextField
@@ -229,6 +240,8 @@ export function CollectionFormDrawer({ open, onClose, onSubmit, initial }) {
                       onChange={(e) => set('tagline', e.target.value)}
                       fullWidth size="small"
                       placeholder="Vd: Khởi đầu tình yêu — Khởi đầu PNJ"
+                      helperText={`${form.tagline?.length ?? 0}/80 ký tự`}
+                      inputProps={{ maxLength: 80 }}
                     />
                   </Box>
                   <Box>
@@ -239,6 +252,36 @@ export function CollectionFormDrawer({ open, onClose, onSubmit, initial }) {
                     />
                   </Box>
                 </Stack>
+              </SectionCard>
+
+              <SectionCard
+                icon={ImageOutlined}
+                title="Hình ảnh bộ sưu tập"
+                description="Logo BST (vuông 1:1), ảnh bìa card (2:1) và banner landing (16:9)."
+              >
+                <Grid container spacing={2}>
+                  <Grid size={{ xs: 12, md: 4 }}>
+                    <FieldLabel>LOGO (1:1)</FieldLabel>
+                    <UploadField
+                      value={form.logo_url || null}
+                      onChange={handleUpload('logo_file_id', 'logo_url')}
+                    />
+                  </Grid>
+                  <Grid size={{ xs: 12, md: 4 }}>
+                    <FieldLabel>ẢNH BÌA (2:1)</FieldLabel>
+                    <UploadField
+                      value={form.cover_url || null}
+                      onChange={handleUpload('cover_file_id', 'cover_url')}
+                    />
+                  </Grid>
+                  <Grid size={{ xs: 12, md: 4 }}>
+                    <FieldLabel>BANNER TRANG LANDING (16:9)</FieldLabel>
+                    <UploadField
+                      value={form.banner_url || null}
+                      onChange={handleUpload('banner_file_id', 'banner_url')}
+                    />
+                  </Grid>
+                </Grid>
               </SectionCard>
 
               <SectionCard
@@ -262,11 +305,11 @@ export function CollectionFormDrawer({ open, onClose, onSubmit, initial }) {
                   options={productsList}
                   getOptionLabel={(opt) => opt.name}
                   value={selectedProducts}
-                  onChange={(_, v) => set('product_ids', v.map((p) => p.id))}
-                  isOptionEqualToValue={(a, b) => a.id === b.id}
+                  onChange={(_, v) => set('product_ids', v.map((p) => p._id ?? p.id))}
+                  isOptionEqualToValue={(a, b) => (a._id ?? a.id) === (b._id ?? b.id)}
                   renderOption={(props, opt) => (
                     <Box component="li" {...props}>
-                      <Avatar src={opt.media?.[0]} variant="rounded" sx={{ width: 32, height: 32, mr: 1.25, bgcolor: 'grey.100' }} />
+                      <Avatar src={opt.primary_image_url ?? opt.media?.[0]} variant="rounded" sx={{ width: 32, height: 32, mr: 1.25, bgcolor: 'grey.100' }} />
                       <Box sx={{ flex: 1, minWidth: 0 }}>
                         <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>{opt.name}</Typography>
                         <Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace' }}>
@@ -279,10 +322,10 @@ export function CollectionFormDrawer({ open, onClose, onSubmit, initial }) {
                     value.map((opt, index) => (
                       <Chip
                         {...getTagProps({ index })}
-                        key={opt.id}
+                        key={opt._id ?? opt.id}
                         label={opt.name}
                         size="small"
-                        avatar={<Avatar src={opt.media?.[0]} />}
+                        avatar={<Avatar src={opt.primary_image_url ?? opt.media?.[0]} />}
                       />
                     ))
                   }
@@ -294,7 +337,7 @@ export function CollectionFormDrawer({ open, onClose, onSubmit, initial }) {
             </Stack>
           </Grid>
 
-          {/* ============ RIGHT COLUMN (md=4) ============ */}
+          {/* ============ RIGHT (md=4) ============ */}
           <Grid size={{ xs: 12, md: 4 }}>
             <Stack spacing={2}>
               <SectionCard
@@ -302,7 +345,7 @@ export function CollectionFormDrawer({ open, onClose, onSubmit, initial }) {
                 title="Trạng thái & lịch"
                 description="Trạng thái hiển thị + thời điểm ra mắt / kết thúc nếu là BST theo mùa."
               >
-                <Stack spacing={2.25}>
+                <Stack spacing={2}>
                   <Box>
                     <FieldLabel required>TRẠNG THÁI</FieldLabel>
                     <TextField
@@ -376,7 +419,7 @@ export function CollectionFormDrawer({ open, onClose, onSubmit, initial }) {
                 title="Nhãn hiển thị"
                 description="Bật để gắn label trên card + đưa BST vào khối tương ứng trên trang chủ."
               >
-                <Stack spacing={0.5} divider={<Box sx={{ borderBottom: 1, borderColor: 'divider' }} />}>
+                <Stack spacing={0} divider={<Box sx={{ borderBottom: 1, borderColor: 'divider' }} />}>
                   {[
                     { k: 'is_wedding',       label: 'BST Cưới',         desc: 'Gắn label "BST Cưới" & vào trang /trang-suc-cuoi.' },
                     { k: 'is_new_badge',     label: 'Nhãn NEW',         desc: 'Hiện huy hiệu đỏ "NEW" trên card BST.' },
@@ -404,30 +447,11 @@ export function CollectionFormDrawer({ open, onClose, onSubmit, initial }) {
               </SectionCard>
 
               <SectionCard
-                icon={ImageOutlined}
-                title="Ảnh bìa BST"
-                description="1 ảnh duy nhất · tỷ lệ 16:9 hoặc 2:1 · ≥ 1200px."
-              >
-                <UploadField
-                  value={form.cover_url || null}
-                  onChange={(file) => {
-                    if (file instanceof File) {
-                      set('cover_file_id', `tmp-${Date.now()}`);
-                      set('cover_url', URL.createObjectURL(file));
-                    } else {
-                      set('cover_file_id', null);
-                      set('cover_url', '');
-                    }
-                  }}
-                />
-              </SectionCard>
-
-              <SectionCard
                 icon={LanguageOutlined}
                 title="SEO"
                 description="Metadata hiển thị trên Google & mạng xã hội khi share BST."
               >
-                <Stack spacing={2.25}>
+                <Stack spacing={2}>
                   <Box>
                     <FieldLabel>TITLE</FieldLabel>
                     <TextField
@@ -436,6 +460,7 @@ export function CollectionFormDrawer({ open, onClose, onSubmit, initial }) {
                       fullWidth size="small"
                       placeholder="Vd: BST Mùa Cưới 2027 · PNJ"
                       helperText={`${form.seo.title?.length ?? 0}/60`}
+                      inputProps={{ maxLength: 60 }}
                     />
                   </Box>
                   <Box>
@@ -446,6 +471,7 @@ export function CollectionFormDrawer({ open, onClose, onSubmit, initial }) {
                       fullWidth size="small" multiline rows={2}
                       placeholder="Tóm tắt 1 câu cho Google SERP."
                       helperText={`${form.seo.description?.length ?? 0}/160`}
+                      inputProps={{ maxLength: 160 }}
                     />
                   </Box>
                   <Box>
@@ -484,28 +510,51 @@ export function CollectionFormDrawer({ open, onClose, onSubmit, initial }) {
                 </Stack>
               </SectionCard>
 
-              {/* Tóm tắt nhanh · giúp preview trạng thái lưu */}
+              {/* Preview */}
               <Box
                 sx={{
-                  bgcolor: 'primary.lighter',
-                  color: 'primary.darker',
-                  borderRadius: 2,
+                  bgcolor: 'background.paper',
+                  borderRadius: 1,
                   p: 2,
                   border: 1,
-                  borderColor: 'primary.light',
+                  borderColor: 'divider',
                 }}
               >
-                <Typography variant="caption" sx={{ fontWeight: 700, letterSpacing: 0.5 }}>
-                  TÓM TẮT
+                <Typography variant="caption" sx={{ fontWeight: 700, letterSpacing: 0.4, color: 'text.disabled' }}>
+                  PREVIEW CARD
                 </Typography>
-                <Stack spacing={0.5} sx={{ mt: 1 }}>
-                  <Typography variant="body2">
-                    <b>{form.name || 'Chưa đặt tên'}</b> · {selectedBrand?.name ?? '—'}
-                  </Typography>
-                  <Typography variant="caption">
-                    {form.product_ids?.length ?? 0} sản phẩm · ra mắt {form.launch_date ? fDate(form.launch_date) : '—'}
-                  </Typography>
+                <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mt: 1.25 }}>
+                  <Box
+                    sx={{
+                      width: 48, height: 48, borderRadius: 1,
+                      display: 'grid', placeItems: 'center',
+                      bgcolor: 'grey.100',
+                      color: 'text.disabled',
+                      fontWeight: 700, fontSize: 14,
+                      backgroundImage: form.logo_url ? `url(${form.logo_url})` : undefined,
+                      backgroundSize: 'cover', backgroundPosition: 'center',
+                      border: 1, borderColor: 'divider',
+                    }}
+                  >
+                    {!form.logo_url && (form.name?.[0]?.toUpperCase() || '?')}
+                  </Box>
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Typography sx={{ fontSize: 13, fontWeight: 700 }} noWrap>
+                      {form.name || 'Tên bộ sưu tập'}
+                    </Typography>
+                    <Typography sx={{ fontSize: 11, color: 'text.secondary' }} noWrap>
+                      {selectedBrand?.name ?? form.tagline ?? '—'}
+                    </Typography>
+                    <Stack direction="row" spacing={0.5} sx={{ mt: 0.5 }}>
+                      {form.is_wedding && <Chip label="CƯỚI" size="small" color="error" variant="outlined" sx={{ height: 16, fontSize: 9.5 }} />}
+                      {form.is_new_badge && <Chip label="NEW" size="small" color="info" variant="outlined" sx={{ height: 16, fontSize: 9.5 }} />}
+                      {form.is_featured_home && <Chip label="NỔI BẬT" size="small" color="warning" variant="outlined" sx={{ height: 16, fontSize: 9.5 }} />}
+                    </Stack>
+                  </Box>
                 </Stack>
+                <Typography variant="caption" color="text.disabled" sx={{ display: 'block', mt: 1 }}>
+                  {form.product_ids?.length ?? 0} SP · ra mắt {form.launch_date ? fDate(form.launch_date) : '—'}
+                </Typography>
               </Box>
             </Stack>
           </Grid>

@@ -10,13 +10,14 @@ import CollectionsOutlined from '@mui/icons-material/CollectionsOutlined';
 import NewReleasesOutlined from '@mui/icons-material/NewReleasesOutlined';
 import FavoriteBorderOutlined from '@mui/icons-material/FavoriteBorderOutlined';
 import {
-  Box, Button, Grid, LinearProgress, Stack, Typography,
+  Box, Grid, Stack, Button, Typography, LinearProgress,
 } from '@mui/material';
 
 import { adminPaths } from 'src/routes/paths';
 
-import { fmtDate, fmtRelative, fmtNumber } from 'src/utils/format';
+import { fmtDate, fmtNumber, fmtRelative } from 'src/utils/format';
 
+import { mockBrands } from 'src/mock-data';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { ImgWire } from 'src/views/admin/_shared/img-wire';
 import { KpiCard } from 'src/views/admin/_shared/kpi-card';
@@ -31,7 +32,7 @@ import { PageHeader } from 'src/components/common/page-header';
 import { StatusBadge } from 'src/components/common/status-badge';
 
 import { CollectionFormDrawer } from './collection-create-drawer';
-import { mockBrands } from 'src/mock-data';
+import { CollectionDetailDrawer } from './collection-detail-drawer';
 
 const brandsList = mockBrands;
 
@@ -81,6 +82,7 @@ export function CollectionCreateButton() {
 export function CollectionListView({ embedded = false } = {}) {
   const { searchResults: collectionsList, searchLoading: collectionsLoading } = useGetCollectionList();
   const [editing, setEditing] = useState(null);
+  const [viewing, setViewing] = useState(null);
   const [search, setSearch] = useState('');
   const [brand, setBrand] = useState('all');
   const [status, setStatus] = useState('all');
@@ -241,6 +243,7 @@ export function CollectionListView({ embedded = false } = {}) {
       renderCell: (p) => (
         <RowActionsMenu
           items={[
+            { label: 'Xem chi tiết', icon: 'solar:eye-linear',    onClick: () => setViewing(p.row) },
             { label: 'Sửa BST',   icon: 'solar:pen-linear',       onClick: () => setEditing(p.row) },
             { label: 'Xem SP',    icon: 'solar:box-linear',       onClick: () => alert('SP của ' + p.row.name) },
             { label: 'Copy slug', icon: 'solar:copy-linear',      onClick: () => navigator.clipboard?.writeText(p.row.slug) },
@@ -274,6 +277,7 @@ export function CollectionListView({ embedded = false } = {}) {
         rows={filtered}
         columns={columns}
         loading={collectionsLoading}
+        onRowClick={(p) => setViewing(p.row)}
         paginationModel={pagination}
         onPaginationModelChange={setPagination}
         sx={{ '& .MuiTableCell-root': { whiteSpace: 'nowrap' } }}
@@ -295,6 +299,12 @@ export function CollectionListView({ embedded = false } = {}) {
       />
 
       <CollectionFormDrawer open={!!editing} initial={editing} onClose={() => setEditing(null)} onSubmit={(v) => console.log('update collection', v)} />
+      <CollectionDetailDrawer
+        open={!!viewing}
+        collection={viewing}
+        onClose={() => setViewing(null)}
+        onEdit={(c) => { setViewing(null); setEditing(c); }}
+      />
     </Box>
   );
 

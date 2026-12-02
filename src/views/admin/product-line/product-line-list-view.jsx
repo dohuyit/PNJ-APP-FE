@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { IconButton, Stack, Typography } from '@mui/material';
+import { Stack, IconButton, Typography } from '@mui/material';
 
 import { adminPaths } from 'src/routes/paths';
 
@@ -21,11 +21,13 @@ import { Label } from 'src/components/common/label';
 import { StatusBadge } from 'src/components/common/status-badge';
 
 import { ProductLineFormDrawer } from './product-line-create-form';
+import { ProductLineDetailDrawer } from './product-line-detail-drawer';
 
 
 export function ProductLineListView({ embedded = false, createOpen, onCloseCreate } = {}) {
   const { searchResults: rows, searchLoading: loading } = useGetProductLineList();
   const [editing, setEditing] = useState(null);
+  const [viewing, setViewing] = useState(null);
 
   const handleCreate = async (v) => {
     try {
@@ -68,11 +70,16 @@ export function ProductLineListView({ embedded = false, createOpen, onCloseCreat
       renderCell: (p) => <StatusBadge status={p.row.status} colorMap={COMMON_STATUS_COLOR} labelMap={COMMON_STATUS_LABEL} />,
     },
     {
-      field: 'actions', headerName: '', width: 80, sortable: false,
+      field: 'actions', headerName: '', width: 110, sortable: false,
       renderCell: (p) => (
-        <IconButton size="small" onClick={() => setEditing(p.row)}>
-          <Iconify icon="solar:pen-linear" width={16} />
-        </IconButton>
+        <Stack direction="row" spacing={0.5}>
+          <IconButton size="small" onClick={(e) => { e.stopPropagation(); setViewing(p.row); }}>
+            <Iconify icon="solar:eye-linear" width={16} />
+          </IconButton>
+          <IconButton size="small" onClick={(e) => { e.stopPropagation(); setEditing(p.row); }}>
+            <Iconify icon="solar:pen-linear" width={16} />
+          </IconButton>
+        </Stack>
       ),
     },
   ];
@@ -94,6 +101,7 @@ export function ProductLineListView({ embedded = false, createOpen, onCloseCreat
         createOpen={createOpen}
         onCloseCreate={onCloseCreate}
         searchKeys={['name', 'slug']}
+        onRowClick={(p) => setViewing(p.row)}
       />
 
       <ProductLineFormDrawer
@@ -101,6 +109,13 @@ export function ProductLineListView({ embedded = false, createOpen, onCloseCreat
         initial={editing}
         onClose={() => setEditing(null)}
         onSubmit={handleUpdate}
+      />
+
+      <ProductLineDetailDrawer
+        open={!!viewing}
+        line={viewing}
+        onClose={() => setViewing(null)}
+        onEdit={(l) => { setViewing(null); setEditing(l); }}
       />
     </>
   );
