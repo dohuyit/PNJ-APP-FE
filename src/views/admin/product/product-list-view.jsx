@@ -4,14 +4,14 @@
 
 import { useMemo, useState } from 'react';
 
-import { Box, Button, Grid, Stack, Tabs, Tab, Typography } from '@mui/material';
+import { Box, Tab, Grid, Tabs, Stack, Button, Typography } from '@mui/material';
 
 import { adminPaths } from 'src/routes/paths';
-import { RouterLink } from 'src/routes/components';
 
-import { fmtNumber, fmtVND } from 'src/utils/format';
+import { fmtVND, fmtNumber } from 'src/utils/format';
 
 import { DashboardContent } from 'src/layouts/dashboard';
+import { mockBrands, mockCategories } from 'src/mock-data';
 import { useGetProductList } from 'src/actions/admin/product';
 import { FilterDrawer } from 'src/views/admin/_shared/filter-drawer';
 import { BulkActionBar } from 'src/views/admin/_shared/bulk-action-bar';
@@ -22,9 +22,9 @@ import { FilterBar } from 'src/components/common/filter-bar';
 import { PageHeader } from 'src/components/common/page-header';
 import { ConfirmDialog } from 'src/components/common/confirm-dialog';
 
+import { ProductFormDrawer } from './product-form-drawer';
 import { ProductDetailDrawer } from './product-detail-drawer';
 import { makeProductListColumns } from './product-list-columns';
-import { mockCategories, mockBrands } from 'src/mock-data';
 
 const categoriesList = mockCategories;
 const brandsList = mockBrands;
@@ -141,6 +141,7 @@ export function ProductListView({ embedded = false } = {}) {
   const [filterOpen, setFilterOpen] = useState(false);
   const [toDelete, setToDelete] = useState(null);
   const [viewing, setViewing] = useState(null);
+  const [formState, setFormState] = useState(null); // null | { mode, initial? }
   const [selected, setSelected] = useState([]);
   const [pagination, setPagination] = useState({ page: 0, pageSize: 20 });
 
@@ -181,6 +182,7 @@ export function ProductListView({ embedded = false } = {}) {
       onDelete: (p) => setToDelete(p),
       onDuplicate: (p) => alert('Nhân bản ' + p.name),
       onView: (p) => setViewing({ ...productsDetail, ...p }),
+      onEdit: (p) => setFormState({ mode: 'edit', initial: { ...productsDetail, ...p } }),
     }),
     []
   );
@@ -513,7 +515,14 @@ export function ProductListView({ embedded = false } = {}) {
         open={!!viewing}
         product={viewing}
         onClose={() => setViewing(null)}
-        onEdit={(p) => window.location.href = adminPaths.product.edit(p.id)}
+        onEdit={(p) => setFormState({ mode: 'edit', initial: { ...productsDetail, ...p } })}
+      />
+
+      <ProductFormDrawer
+        open={!!formState}
+        mode={formState?.mode ?? 'new'}
+        initial={formState?.initial}
+        onClose={() => setFormState(null)}
       />
 
       <ConfirmDialog
@@ -547,35 +556,40 @@ export function ProductListView({ embedded = false } = {}) {
 }
 
 // Actions dùng cho cả standalone + catalog-hub — import để gắn vào PageHeader khi tab=products.
+// Self-contained: tự mở ProductFormDrawer (mode=new) ngay trong component.
 export function ProductListActions() {
+  const [newOpen, setNewOpen] = useState(false);
   return (
-    <Stack direction="row" spacing={1}>
-      <Button
-        variant="outlined" size="small"
-        startIcon={<Iconify icon="solar:upload-linear" width={13} />}
-        sx={{ boxShadow: 'none', borderColor: 'divider' }}
-      >
-        Nhập Excel
-      </Button>
-      <Button
-        variant="outlined" size="small"
-        startIcon={<Iconify icon="solar:download-linear" width={13} />}
-        sx={{ boxShadow: 'none', borderColor: 'divider' }}
-      >
-        Xuất Excel
-      </Button>
-      <Button
-        component={RouterLink} href={adminPaths.product.new}
-        variant="contained" size="small"
-        startIcon={<Iconify icon="solar:add-circle-linear" width={14} />}
-        sx={{
-          boxShadow: 'none',
-          bgcolor: '#1E293B', color: 'common.white',
-          '&:hover': { bgcolor: '#0F172A', boxShadow: 'none' },
-        }}
-      >
-        Tạo sản phẩm
-      </Button>
-    </Stack>
+    <>
+      <Stack direction="row" spacing={1}>
+        <Button
+          variant="outlined" size="small"
+          startIcon={<Iconify icon="solar:upload-linear" width={13} />}
+          sx={{ boxShadow: 'none', borderColor: 'divider' }}
+        >
+          Nhập Excel
+        </Button>
+        <Button
+          variant="outlined" size="small"
+          startIcon={<Iconify icon="solar:download-linear" width={13} />}
+          sx={{ boxShadow: 'none', borderColor: 'divider' }}
+        >
+          Xuất Excel
+        </Button>
+        <Button
+          onClick={() => setNewOpen(true)}
+          variant="contained" size="small"
+          startIcon={<Iconify icon="solar:add-circle-linear" width={14} />}
+          sx={{
+            boxShadow: 'none',
+            bgcolor: '#1E293B', color: 'common.white',
+            '&:hover': { bgcolor: '#0F172A', boxShadow: 'none' },
+          }}
+        >
+          Tạo sản phẩm
+        </Button>
+      </Stack>
+      <ProductFormDrawer open={newOpen} mode="new" onClose={() => setNewOpen(false)} />
+    </>
   );
 }

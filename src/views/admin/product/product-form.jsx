@@ -5,7 +5,7 @@
 import dayjs from 'dayjs';
 import { useRouter } from 'next/navigation';
 import { m, AnimatePresence } from 'framer-motion';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 
 import AddRounded from '@mui/icons-material/AddRounded';
 import StarRounded from '@mui/icons-material/StarRounded';
@@ -24,8 +24,6 @@ import GroupsOutlined from '@mui/icons-material/GroupsOutlined';
 import LayersOutlined from '@mui/icons-material/LayersOutlined';
 import ArticleOutlined from '@mui/icons-material/ArticleOutlined';
 import HistoryOutlined from '@mui/icons-material/HistoryOutlined';
-import QrCode2Outlined from '@mui/icons-material/QrCode2Outlined';
-import DiamondOutlined from '@mui/icons-material/DiamondOutlined';
 import LanguageOutlined from '@mui/icons-material/LanguageOutlined';
 import CategoryOutlined from '@mui/icons-material/CategoryOutlined';
 import EditNoteOutlined from '@mui/icons-material/EditNoteOutlined';
@@ -45,9 +43,9 @@ import FavoriteBorderRounded from '@mui/icons-material/FavoriteBorderRounded';
 import EventAvailableOutlined from '@mui/icons-material/EventAvailableOutlined';
 import WorkspacePremiumOutlined from '@mui/icons-material/WorkspacePremiumOutlined';
 import {
-  Accordion, AccordionDetails, AccordionSummary,
-  Alert, Autocomplete, Box, Button, Chip, CircularProgress, Divider, Grid, IconButton, InputAdornment,
-  MenuItem, Snackbar, Stack, Switch, TextField, Tooltip, Typography,
+  Box, Chip, Grid,
+  Alert, Stack, Button, Switch, Divider, Tooltip, MenuItem, Snackbar, Accordion, TextField,
+  IconButton, Typography, Autocomplete, InputAdornment, AccordionDetails, AccordionSummary, CircularProgress,
 } from '@mui/material';
 
 import { adminPaths } from 'src/routes/paths';
@@ -58,10 +56,12 @@ import { landingTokens } from 'src/theme/landing';
 import { useGetFaqList } from 'src/actions/admin/faq';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { useGetBrandList } from 'src/actions/admin/brand';
+import { useGetProductList } from 'src/actions/admin/product';
 import { useGetCategoryList } from 'src/actions/admin/category';
 import { useGetSizeGuideList } from 'src/actions/admin/size-guide';
 import { UploadField } from 'src/views/admin/_shared/upload-field';
 import { useGetCollectionList } from 'src/actions/admin/collection';
+import { useAddressProvinces } from 'src/actions/common/address-kit';
 import { useGetProductLineList } from 'src/actions/admin/product-line';
 import { UploadGallery } from 'src/views/admin/_shared/upload-gallery';
 import { PRODUCT_STATUS_COLOR, PRODUCT_STATUS_LABEL } from 'src/theme/pnj/status-colors';
@@ -853,31 +853,6 @@ function StepperBar({ current, completions, onJump }) {
                   }} noWrap>
                     {s.description}
                   </Typography>
-                  {completions[idx].total > 0 && (
-                    <Box sx={{ mt: 0.75, display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                      <Box sx={{ flex: 1, height: 3, borderRadius: 1.5, bgcolor: 'grey.100', overflow: 'hidden' }}>
-                        <m.div
-                          initial={{ width: 0 }}
-                          animate={{ width: `${(completions[idx].done / completions[idx].total) * 100}%` }}
-                          transition={{ duration: 0.6, ease: 'easeOut' }}
-                          style={{
-                            height: '100%',
-                            background: completions[idx].done === completions[idx].total
-                              ? landingTokens.GOLD_DARK
-                              : isActive ? landingTokens.PRIMARY : '#C4CDD5',
-                          }}
-                        />
-                      </Box>
-                      <Typography sx={{
-                        fontSize: 10, fontWeight: 700,
-                        color: completions[idx].done === completions[idx].total ? landingTokens.GOLD_DARK : 'text.disabled',
-                        fontVariantNumeric: 'tabular-nums',
-                        flexShrink: 0,
-                      }}>
-                        {completions[idx].done}/{completions[idx].total}
-                      </Typography>
-                    </Box>
-                  )}
                 </Box>
               </m.div>
 
@@ -2051,7 +2026,7 @@ function Step3Content({ data, set, specAttrs = [], setDetailLoading = false }) {
           </Stack>
           <Divider sx={{ my: 2 }} />
           <Grid container spacing={2}>
-            <Grid size={{ xs: 12, md: 6 }}>
+            <Grid size={12}>
               <Field label="VIDEO YOUTUBE / TIKTOK" helper="URL embed">
                 <TextField
                   value={data.video_url ?? ''}
@@ -2062,23 +2037,6 @@ function Step3Content({ data, set, specAttrs = [], setDetailLoading = false }) {
                     startAdornment: (
                       <InputAdornment position="start">
                         <Iconify icon="solar:videocamera-record-linear" width={14} />
-                      </InputAdornment>
-                    ),
-                  }}
-                />
-              </Field>
-            </Grid>
-            <Grid size={{ xs: 12, md: 6 }}>
-              <Field label="ẢNH 360° / AR MODEL" helper="URL file glb/usdz hoặc link 360°">
-                <TextField
-                  value={data.model_3d_url ?? ''}
-                  onChange={(e) => set('model_3d_url', e.target.value)}
-                  fullWidth size="small"
-                  placeholder="https://cdn.pnj.com.vn/model.glb"
-                  InputProps={{
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <Iconify icon="solar:cube-linear" width={14} />
                       </InputAdornment>
                     ),
                   }}
@@ -2414,8 +2372,180 @@ function Step3Content({ data, set, specAttrs = [], setDetailLoading = false }) {
   );
 }
 
+function ProductPicker({ options, value, onChange, placeholder }) {
+  return (
+    <Autocomplete
+      multiple
+      size="small"
+      options={options}
+      value={value}
+      onChange={(_, v) => onChange(v)}
+      getOptionLabel={(o) => o?.name ?? ''}
+      isOptionEqualToValue={(a, b) => (a?._id ?? a?.id) === (b?._id ?? b?.id)}
+      filterSelectedOptions
+      renderInput={(params) => (
+        <TextField
+          {...params}
+          placeholder={placeholder}
+          InputProps={{
+            ...params.InputProps,
+            startAdornment: (
+              <>
+                <InputAdornment position="start" sx={{ ml: 0.75 }}>
+                  <Iconify icon="solar:magnifer-linear" width={14} sx={{ color: 'text.disabled' }} />
+                </InputAdornment>
+                {params.InputProps.startAdornment}
+              </>
+            ),
+          }}
+        />
+      )}
+      renderTags={(items, getTagProps) =>
+        items.map((p, idx) => {
+          const tagProps = getTagProps({ index: idx });
+          return (
+            <Chip
+              {...tagProps}
+              key={p._id ?? p.id ?? idx}
+              size="small"
+              avatar={
+                p.primary_image_url
+                  ? <Box component="img" src={p.primary_image_url} alt="" sx={{ width: 20, height: 20, borderRadius: 0.5, objectFit: 'cover' }} />
+                  : undefined
+              }
+              label={
+                <Stack component="span" direction="row" spacing={0.75} alignItems="center">
+                  <Box component="span" sx={{ fontSize: 11.5, fontWeight: 600 }}>{p.name}</Box>
+                  {p.display_code && (
+                    <Box component="span" sx={{ fontSize: 10, fontFamily: 'monospace', color: 'text.disabled' }}>
+                      {p.display_code}
+                    </Box>
+                  )}
+                </Stack>
+              }
+              sx={{ height: 24 }}
+            />
+          );
+        })
+      }
+      renderOption={(props, p) => (
+        <li {...props} key={p._id ?? p.id}>
+          <Stack direction="row" spacing={1} alignItems="center" sx={{ width: '100%', py: 0.25 }}>
+            <Box
+              sx={{
+                width: 32, height: 32, borderRadius: 0.75, flexShrink: 0,
+                bgcolor: 'grey.100', display: 'grid', placeItems: 'center',
+                backgroundImage: p.primary_image_url ? `url(${p.primary_image_url})` : 'none',
+                backgroundSize: 'cover', backgroundPosition: 'center',
+              }}
+            >
+              {!p.primary_image_url && <Iconify icon="solar:gallery-linear" width={14} sx={{ color: 'text.disabled' }} />}
+            </Box>
+            <Box sx={{ flex: 1, minWidth: 0 }}>
+              <Typography sx={{ fontSize: 12.5, fontWeight: 600, lineHeight: 1.3 }} noWrap>{p.name}</Typography>
+              <Typography sx={{ fontSize: 10.5, color: 'text.disabled', fontFamily: 'monospace', lineHeight: 1.2 }} noWrap>
+                {p.display_code ?? p.code ?? (p._id ?? p.id)}
+              </Typography>
+            </Box>
+          </Stack>
+        </li>
+      )}
+    />
+  );
+}
+
+function ProvincePicker({ provinces, loading, value, onChange, placeholder, chipColor = 'default' }) {
+  return (
+    <Autocomplete
+      multiple
+      size="small"
+      options={provinces}
+      value={value}
+      onChange={(_, v) => onChange(v)}
+      loading={loading}
+      getOptionLabel={(o) => o?.name ?? ''}
+      isOptionEqualToValue={(a, b) => a?.code === b?.code}
+      groupBy={(o) => o.administrativeLevel || ''}
+      filterSelectedOptions
+      renderInput={(params) => (
+        <TextField
+          {...params}
+          placeholder={placeholder}
+          InputProps={{
+            ...params.InputProps,
+            startAdornment: (
+              <>
+                <InputAdornment position="start" sx={{ ml: 0.75 }}>
+                  <Iconify icon="solar:map-point-wave-linear" width={14} sx={{ color: 'text.disabled' }} />
+                </InputAdornment>
+                {params.InputProps.startAdornment}
+              </>
+            ),
+            endAdornment: (
+              <>
+                {loading ? <CircularProgress size={14} /> : null}
+                {params.InputProps.endAdornment}
+              </>
+            ),
+          }}
+        />
+      )}
+      renderTags={(items, getTagProps) =>
+        items.map((p, idx) => {
+          const tagProps = getTagProps({ index: idx });
+          return (
+            <Chip
+              {...tagProps}
+              key={p.code ?? idx}
+              size="small"
+              color={chipColor}
+              variant="outlined"
+              label={p.name}
+              sx={{ height: 24, fontWeight: 500 }}
+            />
+          );
+        })
+      }
+      renderOption={(props, p) => (
+        <li {...props} key={p.code}>
+          <Stack direction="row" spacing={1} alignItems="center" sx={{ width: '100%', py: 0.25 }}>
+            <Box sx={{ flex: 1, minWidth: 0 }}>
+              <Typography sx={{ fontSize: 12.5, fontWeight: 600, lineHeight: 1.3 }} noWrap>{p.name}</Typography>
+              {p.administrativeLevel && (
+                <Typography sx={{ fontSize: 10.5, color: 'text.disabled', lineHeight: 1.2 }} noWrap>
+                  {p.administrativeLevel} · Mã {p.code}
+                </Typography>
+              )}
+            </Box>
+          </Stack>
+        </li>
+      )}
+    />
+  );
+}
+
 function Step4Display({ data, set, setFlag }) {
   const activeFlagsCount = Object.values(data.flags).filter(Boolean).length;
+  const { searchResults: productsList = [] } = useGetProductList({ perPage: 500 });
+  const { provinces = [], provincesLoading } = useAddressProvinces();
+
+  const productOptions = useMemo(
+    () => productsList.filter((p) => (p._id ?? p.id) !== (data._id ?? data.id)),
+    [productsList, data._id, data.id]
+  );
+  const productById = useMemo(() => {
+    const m = new Map();
+    productsList.forEach((p) => m.set(p._id ?? p.id, p));
+    return m;
+  }, [productsList]);
+  const toProductValue = (ids) => (ids ?? []).map((id) => productById.get(id) ?? { _id: id, id, name: id, display_code: id });
+
+  const provinceByCode = useMemo(() => {
+    const m = new Map();
+    provinces.forEach((p) => m.set(p.code, p));
+    return m;
+  }, [provinces]);
+  const toProvinceValue = (codes) => (codes ?? []).map((c) => provinceByCode.get(c) ?? { code: c, name: c, administrativeLevel: '' });
   return (
     <>
       <StepHero
@@ -2476,36 +2606,22 @@ function Step4Display({ data, set, setFlag }) {
 
       <Grid size={{ xs: 12, md: 6 }}>
         <Section icon={LinkOutlined} title="Sản phẩm tương tự" description="Hiện ở khối 'Có thể bạn thích'. Để trống = hệ thống tự gợi ý.">
-          <TextField
-            value={(data.related_product_ids ?? []).join(', ')}
-            onChange={(e) => set('related_product_ids', e.target.value.split(',').map((x) => x.trim()).filter(Boolean))}
-            placeholder="Nhập ID cách nhau bằng dấu phẩy..."
-            fullWidth size="small"
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Iconify icon="solar:magnifer-linear" width={16} />
-                </InputAdornment>
-              ),
-            }}
+          <ProductPicker
+            options={productOptions}
+            value={toProductValue(data.related_product_ids)}
+            onChange={(items) => set('related_product_ids', items.map((p) => p._id ?? p.id))}
+            placeholder="Tìm theo tên hoặc mã SP…"
           />
         </Section>
       </Grid>
 
       <Grid size={{ xs: 12, md: 6 }}>
         <Section icon={LocalOfferOutlined} title="Sản phẩm theo bộ (combo)" description="Combo cưới · bộ mẹ-con · bộ vợ-chồng.">
-          <TextField
-            value={(data.set_product_ids ?? []).join(', ')}
-            onChange={(e) => set('set_product_ids', e.target.value.split(',').map((x) => x.trim()).filter(Boolean))}
-            placeholder="Nhập ID cách nhau bằng dấu phẩy..."
-            fullWidth size="small"
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Iconify icon="solar:magnifer-linear" width={16} />
-                </InputAdornment>
-              ),
-            }}
+          <ProductPicker
+            options={productOptions}
+            value={toProductValue(data.set_product_ids)}
+            onChange={(items) => set('set_product_ids', items.map((p) => p._id ?? p.id))}
+            placeholder="Tìm SP đi kèm trong bộ…"
           />
         </Section>
       </Grid>
@@ -2519,30 +2635,32 @@ function Step4Display({ data, set, setFlag }) {
         >
           <Grid container spacing={2}>
             <Grid size={{ xs: 12, md: 6 }}>
-              <Field label="CHỈ BÁN TẠI" helper="Nhiều tỉnh cách nhau dấu phẩy (HCM, HN, DN…)">
-                <TextField
-                  value={(data.region_restrictions?.included ?? []).join(', ')}
-                  onChange={(e) => set('region_restrictions', {
+              <Field label="CHỈ BÁN TẠI" helper="Chọn tỉnh/thành được phép bán.">
+                <ProvincePicker
+                  provinces={provinces}
+                  loading={provincesLoading}
+                  value={toProvinceValue(data.region_restrictions?.included)}
+                  onChange={(items) => set('region_restrictions', {
                     ...(data.region_restrictions ?? {}),
-                    included: e.target.value.split(',').map((x) => x.trim().toUpperCase()).filter(Boolean),
+                    included: items.map((p) => p.code),
                   })}
-                  fullWidth size="small"
-                  placeholder="HCM, HN, DN"
-                  sx={{ '& input': { fontFamily: 'monospace' } }}
+                  placeholder="Chọn tỉnh / thành phố…"
+                  chipColor="primary"
                 />
               </Field>
             </Grid>
             <Grid size={{ xs: 12, md: 6 }}>
-              <Field label="KHÔNG BÁN TẠI" helper="Loại trừ các tỉnh (ưu tiên hơn 'chỉ bán tại')">
-                <TextField
-                  value={(data.region_restrictions?.excluded ?? []).join(', ')}
-                  onChange={(e) => set('region_restrictions', {
+              <Field label="KHÔNG BÁN TẠI" helper="Loại trừ tỉnh/thành (ưu tiên hơn 'chỉ bán tại').">
+                <ProvincePicker
+                  provinces={provinces}
+                  loading={provincesLoading}
+                  value={toProvinceValue(data.region_restrictions?.excluded)}
+                  onChange={(items) => set('region_restrictions', {
                     ...(data.region_restrictions ?? {}),
-                    excluded: e.target.value.split(',').map((x) => x.trim().toUpperCase()).filter(Boolean),
+                    excluded: items.map((p) => p.code),
                   })}
-                  fullWidth size="small"
-                  placeholder="CTH, AGI"
-                  sx={{ '& input': { fontFamily: 'monospace' } }}
+                  placeholder="Chọn tỉnh / thành phố…"
+                  chipColor="error"
                 />
               </Field>
             </Grid>
@@ -2571,8 +2689,9 @@ function Step4Display({ data, set, setFlag }) {
 // ----------------------------------------------------------------------
 // Main
 
-export function ProductForm({ initial = {}, mode = 'new' }) {
+export function ProductForm({ initial = {}, mode = 'new', embedded = false, onClose }) {
   const router = useRouter();
+  const closeForm = () => (onClose ? onClose() : router.push(adminPaths.product.root));
   const [currentStep, setCurrentStep] = useState(0);
   const [dirty, setDirty] = useState(false);
   const [data, setData] = useState({
@@ -2717,19 +2836,21 @@ export function ProductForm({ initial = {}, mode = 'new' }) {
   const step = STEPS[currentStep];
   const isLast = currentStep === STEPS.length - 1;
 
-  return (
-    <DashboardContent disablePadding>
-      <PageHeader
-        title={mode === 'new' ? 'Tạo sản phẩm mới' : data.name || 'Sửa sản phẩm'}
-        subtitle={mode === 'new'
-          ? `Bước ${currentStep + 1}/${STEPS.length} · ${step.label}`
-          : `Mã: ${data.display_code || '—'} · ${data.variants.length} biến thể · ${activeFlagsCount} nhãn bật`}
-        breadcrumbs={[
-          { label: 'PNJ Admin', href: adminPaths.dashboard },
-          { label: 'Sản phẩm', href: adminPaths.product.root },
-          { label: mode === 'new' ? 'Tạo mới' : 'Sửa' },
-        ]}
-      />
+  const content = (
+    <>
+      {!embedded && (
+        <PageHeader
+          title={mode === 'new' ? 'Tạo sản phẩm mới' : data.name || 'Sửa sản phẩm'}
+          subtitle={mode === 'new'
+            ? `Bước ${currentStep + 1}/${STEPS.length} · ${step.label}`
+            : `Mã: ${data.display_code || '—'} · ${data.variants.length} biến thể · ${activeFlagsCount} nhãn bật`}
+          breadcrumbs={[
+            { label: 'PNJ Admin', href: adminPaths.dashboard },
+            { label: 'Sản phẩm', href: adminPaths.product.root },
+            { label: mode === 'new' ? 'Tạo mới' : 'Sửa' },
+          ]}
+        />
+      )}
 
       <StepperBar current={currentStep} completions={completions} onJump={setCurrentStep} />
 
@@ -2818,7 +2939,7 @@ export function ProductForm({ initial = {}, mode = 'new' }) {
           variant="outlined"
           color="inherit"
           startIcon={<CloseOutlined sx={{ fontSize: 16 }} />}
-          onClick={() => (dirty ? setCancelOpen(true) : router.push(adminPaths.product.root))}
+          onClick={() => (dirty ? setCancelOpen(true) : closeForm())}
           sx={{ boxShadow: 'none' }}
         >
           Huỷ
@@ -2864,7 +2985,7 @@ export function ProductForm({ initial = {}, mode = 'new' }) {
         confirmLabel="Bỏ"
         danger
         onCancel={() => setCancelOpen(false)}
-        onConfirm={() => { setCancelOpen(false); router.push(adminPaths.product.root); }}
+        onConfirm={() => { setCancelOpen(false); closeForm(); }}
       />
 
       <Snackbar
@@ -2875,6 +2996,9 @@ export function ProductForm({ initial = {}, mode = 'new' }) {
       >
         {snack && <Alert severity={snack.severity} onClose={() => setSnack(null)}>{snack.message}</Alert>}
       </Snackbar>
-    </DashboardContent>
+    </>
   );
+
+  if (embedded) return content;
+  return <DashboardContent disablePadding>{content}</DashboardContent>;
 }

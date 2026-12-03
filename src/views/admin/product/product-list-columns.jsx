@@ -2,10 +2,7 @@
 
 'use client';
 
-import { Badge, Box, Chip, Rating, Stack, Typography } from '@mui/material';
-
-import { adminPaths } from 'src/routes/paths';
-import { RouterLink } from 'src/routes/components';
+import { Box, Chip, Link, Badge, Stack, Rating, Typography } from '@mui/material';
 
 import { fmtVND, fmtNumber, fmtRelative } from 'src/utils/format';
 
@@ -25,7 +22,7 @@ const TYPE_META = {
   egift:   { label: 'E-gift',    icon: 'solar:letter-bold',       color: '#10B981' },
 };
 
-export function makeProductListColumns({ onDelete, onDuplicate, onView }) {
+export function makeProductListColumns({ onDelete, onDuplicate, onView, onEdit }) {
   return [
     {
       field: 'name', headerName: 'Sản phẩm', flex: 1.5, minWidth: 300, sortable: false,
@@ -51,15 +48,15 @@ export function makeProductListColumns({ onDelete, onDuplicate, onView }) {
               <ImgWire width={48} height={48} label={p.row.name} />
             </Badge>
             <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Typography
-                component={RouterLink}
-                href={adminPaths.product.edit(p.row.id)}
-                variant="subtitle2"
-                sx={{ textDecoration: 'none', color: 'text.primary', '&:hover': { color: 'primary.main' }, fontSize: 13, display: 'block' }}
-                noWrap
+              <Link
+                component="button"
+                type="button"
+                onClick={(e) => { e.stopPropagation(); onEdit?.(p.row); }}
+                underline="none"
+                sx={{ textAlign: 'left', color: 'text.primary', '&:hover': { color: 'primary.main' }, fontSize: 13, fontWeight: 600, display: 'block', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
               >
                 {p.row.name}
-              </Typography>
+              </Link>
               <Typography
                 variant="caption" color="text.secondary" noWrap
                 sx={{ fontFamily: 'monospace', display: 'block', fontSize: 10.5 }}
@@ -210,7 +207,7 @@ export function makeProductListColumns({ onDelete, onDuplicate, onView }) {
         <RowActionsMenu
           items={[
             { label: 'Xem chi tiết',   icon: 'solar:eye-linear',       onClick: () => onView?.(p.row) },
-            { label: 'Sửa sản phẩm',   icon: 'solar:pen-linear',       href: adminPaths.product.edit(p.row.id) },
+            { label: 'Sửa sản phẩm',   icon: 'solar:pen-linear',       onClick: () => onEdit?.(p.row) },
             { label: 'Xem trên site',  icon: 'solar:global-linear',    onClick: () => p.row.slug && window.open(`/products/${p.row.slug}`, '_blank', 'noopener,noreferrer') },
             { label: 'Nhân bản',       icon: 'solar:copy-linear',      onClick: () => onDuplicate?.(p.row) },
             { divider: true },

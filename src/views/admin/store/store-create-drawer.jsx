@@ -4,40 +4,32 @@
 
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRef, useMemo, useState, useEffect } from 'react';
 
 import MapOutlined from '@mui/icons-material/MapOutlined';
 import EmailOutlined from '@mui/icons-material/EmailOutlined';
 import PlaceOutlined from '@mui/icons-material/PlaceOutlined';
-import PersonOutlined from '@mui/icons-material/PersonOutlined';
 import CloseOutlined from '@mui/icons-material/CloseOutlined';
+import PersonOutlined from '@mui/icons-material/PersonOutlined';
 import ToggleOnOutlined from '@mui/icons-material/ToggleOnOutlined';
-import MyLocationOutlined from '@mui/icons-material/MyLocationOutlined';
 import HandshakeOutlined from '@mui/icons-material/HandshakeOutlined';
 import ApartmentOutlined from '@mui/icons-material/ApartmentOutlined';
+import MyLocationOutlined from '@mui/icons-material/MyLocationOutlined';
 import StorefrontOutlined from '@mui/icons-material/StorefrontOutlined';
 import AccessTimeOutlined from '@mui/icons-material/AccessTimeOutlined';
-import TravelExploreOutlined from '@mui/icons-material/TravelExploreOutlined';
 import CheckCircleOutlined from '@mui/icons-material/CheckCircleOutlined';
+import TravelExploreOutlined from '@mui/icons-material/TravelExploreOutlined';
 import {
-  Autocomplete, Box, Button, Chip, CircularProgress, FormControlLabel, Grid, IconButton, InputAdornment,
-  MenuItem, Stack, Switch, TextField, Tooltip, Typography,
+  Box, Chip, Grid, Stack, Button, Switch, Tooltip, TextField, IconButton,
+  Typography, Autocomplete, InputAdornment, CircularProgress, FormControlLabel,
 } from '@mui/material';
 
-import { useAddressProvinces, useAddressCommunes } from 'src/actions/common/address-kit';
-import { SectionCard, FieldLabel } from 'src/views/admin/_shared/section-card';
+import { FieldLabel, SectionCard } from 'src/views/admin/_shared/section-card';
+import { useAddressCommunes, useAddressProvinces } from 'src/actions/common/address-kit';
 
 import { Iconify } from 'src/components/iconify';
 import { FormDrawer } from 'src/components/common/form-drawer';
 
-
-const TYPES = [
-  { value: 'jewelry_center', label: 'TT Kim hoàn',  icon: 'solar:crown-linear' },
-  { value: 'store',          label: 'Cửa hàng',     icon: 'solar:shop-linear' },
-  { value: 'watch_store',    label: 'CH Đồng hồ',   icon: 'solar:clock-circle-linear' },
-  { value: 'kiosk',          label: 'Kiosk',        icon: 'solar:tag-horizontal-linear' },
-  { value: 'flagship',       label: 'Flagship',     icon: 'solar:star-shine-linear' },
-];
 
 const SERVICES = [
   { value: 'pickup',         label: 'Nhận tại CH',     icon: 'solar:box-linear' },
@@ -158,7 +150,6 @@ const sumWeeklyMinutes = (hours) => hours.reduce((total, d) => {
 const EMPTY = {
   code: '',
   name: '',
-  type: 'store',
   address: '',
   province_code: '',
   province_name: '',
@@ -527,9 +518,9 @@ export function StoreFormDrawer({ open, onClose, onSubmit, initial }) {
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, md: 8 }}>
             <Stack spacing={2}>
-              <SectionCard icon={StorefrontOutlined} title="Thông tin cửa hàng" description="Mã nội bộ, tên hiển thị, loại hình kinh doanh.">
+              <SectionCard icon={StorefrontOutlined} title="Thông tin cửa hàng" description="Mã nội bộ, tên hiển thị, số điện thoại.">
                 <Grid container spacing={2}>
-                  <Grid size={{ xs: 12, md: 4 }}>
+                  <Grid size={{ xs: 12, md: 3 }}>
                     <FieldLabel required>MÃ CỬA HÀNG</FieldLabel>
                     <TextField
                       value={form.code}
@@ -539,7 +530,7 @@ export function StoreFormDrawer({ open, onClose, onSubmit, initial }) {
                       inputProps={{ style: { fontFamily: 'monospace' } }}
                     />
                   </Grid>
-                  <Grid size={{ xs: 12, md: 8 }}>
+                  <Grid size={{ xs: 12, md: 6 }}>
                     <FieldLabel required>TÊN CỬA HÀNG</FieldLabel>
                     <TextField
                       value={form.name}
@@ -548,24 +539,7 @@ export function StoreFormDrawer({ open, onClose, onSubmit, initial }) {
                       placeholder="PNJ Nguyễn Thị Minh Khai"
                     />
                   </Grid>
-                  <Grid size={{ xs: 12, md: 6 }}>
-                    <FieldLabel required>LOẠI HÌNH</FieldLabel>
-                    <TextField
-                      select fullWidth size="small"
-                      value={form.type}
-                      onChange={(e) => set('type', e.target.value)}
-                    >
-                      {TYPES.map((t) => (
-                        <MenuItem key={t.value} value={t.value}>
-                          <Stack direction="row" spacing={1} alignItems="center">
-                            <Iconify icon={t.icon} width={16} sx={{ color: 'text.secondary' }} />
-                            <span>{t.label}</span>
-                          </Stack>
-                        </MenuItem>
-                      ))}
-                    </TextField>
-                  </Grid>
-                  <Grid size={{ xs: 12, md: 6 }}>
+                  <Grid size={{ xs: 12, md: 3 }}>
                     <FieldLabel required>SỐ ĐIỆN THOẠI</FieldLabel>
                     <TextField
                       value={form.phone}
@@ -1098,7 +1072,7 @@ export function StoreFormDrawer({ open, onClose, onSubmit, initial }) {
                     <Box sx={{ flex: 1, minWidth: 0 }}>
                       <Typography sx={{ fontSize: 13, fontWeight: 700 }} noWrap>{form.name || 'Tên cửa hàng'}</Typography>
                       <Typography sx={{ fontSize: 11, color: 'text.secondary', fontFamily: 'monospace' }} noWrap>
-                        {form.code || '—'} · {TYPES.find((t) => t.value === form.type)?.label}
+                        {form.code || '—'}
                       </Typography>
                     </Box>
                   </Stack>

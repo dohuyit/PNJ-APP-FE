@@ -1,8 +1,11 @@
 // src/components/common/slug-input/slug-input.jsx — auto-slugify Vietnamese
+
 'use client';
 
 import { useEffect } from 'react';
-import { TextField, Stack, Button, InputAdornment } from '@mui/material';
+
+import { Stack, Button, TextField, InputAdornment } from '@mui/material';
+
 import { Iconify } from 'src/components/iconify';
 
 function slugify(str = '') {
@@ -24,7 +27,7 @@ export function SlugInput({ sourceName, value, onChange, auto = true, label = 'S
   }, [sourceName, auto]);
 
   return (
-    <Stack direction="row" spacing={1} alignItems="flex-start" sx={sx}>
+    <Stack direction="row" spacing={1} alignItems="center" sx={sx}>
       <TextField
         label={label}
         value={value ?? ''}
@@ -39,7 +42,7 @@ export function SlugInput({ sourceName, value, onChange, auto = true, label = 'S
           ),
         }}
         sx={{
-          '& .MuiOutlinedInput-root': { fontFamily: 'monospace' },
+          '& .MuiOutlinedInput-root': { fontFamily: 'monospace', height: 36 },
         }}
       />
       <Button
@@ -47,7 +50,7 @@ export function SlugInput({ sourceName, value, onChange, auto = true, label = 'S
         size="small"
         startIcon={<Iconify icon="solar:refresh-linear" width={14} />}
         onClick={() => onChange(slugify(sourceName))}
-        sx={{ height: 40, flexShrink: 0 }}
+        sx={{ height: 36, flexShrink: 0 }}
       >
         Tự sinh
       </Button>
